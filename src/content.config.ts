@@ -2,21 +2,20 @@ import { defineCollection } from "astro:content";
 import { glob } from "astro/loaders";
 import { z } from "astro/zod";
 
-export const blogSchema = z.object({
+const blogSchema = z.object({
     published: z.boolean().default(false),
     title: z.string(),
     description: z.string(),
     pubDate: z.coerce.date(),
     updatedDate: z.coerce.date().optional(),
 });
-export type BlogPost = z.infer<typeof blogSchema>;
 
 const blog = defineCollection({
     loader: glob({ pattern: "**/*.{md,mdx}", base: "./src/content/blog" }),
     schema: blogSchema,
 });
 
-export const seriesMain = blogSchema.extend({
+const seriesMain = blogSchema.extend({
     main: z.literal(true).default(true),
     groups: z
         .record(
@@ -54,13 +53,12 @@ export const seriesMain = blogSchema.extend({
         }),
     series: z.literal(true).default(true),
 });
-export const seriesEntry = blogSchema.extend({
+const seriesEntry = blogSchema.extend({
     main: z.literal(false).default(false),
     index: z.number().int(),
     series: z.literal(true).default(true),
 });
 export type SeriesMain = z.infer<typeof seriesMain>;
-export type SeriesEntry = z.infer<typeof seriesEntry>;
 
 const series = defineCollection({
     loader: glob({ pattern: "**/*.{md,mdx}", base: "./src/content/series" }),

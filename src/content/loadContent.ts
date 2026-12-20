@@ -1,79 +1,37 @@
 import { getCollection, type CollectionEntry } from "astro:content";
-import type { SeriesEntry, SeriesMain } from "../content.config";
 
-type Overwrite<T, U> = Pick<T, Exclude<keyof T, keyof U>> & U;
-
-export async function getSeries() {
-    const series = await getCollection("series");
-
-    const publishedSeries = series.filter((entry) => entry.data.published);
-
-    const seriesMains = publishedSeries.filter((entry) => entry.data.main) as Overwrite<
-        CollectionEntry<"series">,
-        { data: SeriesMain }
-    >[];
-
-    const seriesTitles: { [index: string]: string } = {};
-    for (const entry of seriesMains) {
-        seriesTitles[entry.id] = entry.data.title;
-    }
-
-    return publishedSeries.map((entry) => {
-        const seriesSlug = entry.id.split("/")[0];
-        const seriesTitle = seriesTitles[seriesSlug];
-
-        return {
-            ...entry,
-            data: {
-                ...entry.data,
-                seriesTitle,
-                seriesSlug,
-            },
-        };
-    });
+function getPublishedPosts<T extends "blog" | "series">(collection: T) {
+    return getCollection(collection, ({ data }) => data.published);
 }
 
-export async function getSeriesEntries(name: string) {
-    const series = await getSeries();
-
-    const seriesMain = series.find((entry) => entry.data.main)! as Overwrite<
-        CollectionEntry<"series">,
-        { data: SeriesMain }
-    >;
-
-    const entries = series.filter(
-        (entry) => !entry.data.main && entry.data.seriesTitle === name
-    ) as Overwrite<CollectionEntry<"series">, { data: SeriesEntry }>[];
-    entries.sort((a, b) => a.data.index - b.data.index);
-
-    return {
-        groups: seriesMain.data.groups,
-        entries,
-    };
+export function getSeriesId(entry: CollectionEntry<"series">) {
+    return entry.id.split("/").slice(0, -1).join("/");
 }
 
-export async function getBlogPosts() {
-    const posts = await getCollection("blog");
+export async function getSeriesEntries(seriesId: string) {
+    const series = await getCollection("series", (entry) =>
+        entry.data.published && getSeriesId(entry) === seriesId
+    );
 
-    return posts.filter((entry) => entry.data.published);
+    return series
+        .flatMap(({ id, data }) => data.main ? [] : [{ id, data }])
+        .sort((a, b) => a.data.index - b.data.index);
 }
 
 export async function getMainPosts() {
-    const blogsPromise = getBlogPosts();
-    const seriesPromise = getSeries();
+    const [blog, series] = await Promise.all([
+        getPublishedPosts("blog"),
+        getPublishedPosts("series"),
+    ]);
 
-    const [blogs, series] = await Promise.all([blogsPromise, seriesPromise]);
-
-    const seriesMain = series.filter((entry) => entry.data.main);
-
-    return [...blogs, ...seriesMain];
+    return [...blog, ...series.filter(({ data }) => data.main)];
 }
 
 export async function getAllPosts() {
-    const blogs = getBlogPosts();
-    const series = getSeries();
+    const [blog, series] = await Promise.all([
+        getPublishedPosts("blog"),
+        getPublishedPosts("series"),
+    ]);
 
-    const [blogsResult, seriesResult] = await Promise.all([blogs, series]);
-
-    return [...blogsResult, ...seriesResult];
+    return [...blog, ...series];
 }

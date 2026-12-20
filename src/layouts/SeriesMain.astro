@@ -1,4 +1,5 @@
 ---
+import type { SeriesMain } from "../content.config";
 import SeriesList from "../components/SeriesList.astro";
 import BlogPost from "./BlogPost.astro";
 
@@ -6,13 +7,13 @@ type Props = {
     slug: string;
     title: string;
     description: string;
-    pubDate?: Date;
+    groups: SeriesMain["groups"];
 };
 
-const { title, ...props } = Astro.props;
+const { slug, title, description, groups } = Astro.props;
 ---
 
-<BlogPost title={title} {...props} pubDate={undefined} transitionAnimate="slide">
+<BlogPost {slug} {title} {description} transitionAnimate="slide">
     <slot />
-    <SeriesList series={title} />
+    <SeriesList seriesId={slug} {groups} />
 </BlogPost>
