@@ -1,10 +1,11 @@
 ---
+import { Icon } from "astro-icon/components";
 import type { HTMLAttributes } from "astro/types";
 import type { IconNode } from "lucide";
 import LucideIcon from "./LucideIcon.astro";
 
 type Props = HTMLAttributes<"a"> & {
-    icon: IconNode;
+    icon: IconNode | string;
     text?: string;
     index?: number;
 };
@@ -23,7 +24,7 @@ const { href, icon, text, index, ...props } = Astro.props;
             style={{ "--animation-wait": `${0.5 + (index ?? 0) * 0.1}s` }}
             {...props}
         >
-            <LucideIcon icon={icon} class="h-5 w-5" aria-label={text} />
+            {typeof icon !== "string" && <LucideIcon icon={icon} class="h-5 w-5" aria-hidden="true" />}
         </div>
     ) : (
         <a
@@ -37,7 +38,11 @@ const { href, icon, text, index, ...props } = Astro.props;
             style={{ "--animation-wait": `${0.5 + (index ?? 0) * 0.1}s` }}
             {...props}
         >
-            <LucideIcon icon={icon} class="h-5 w-5" aria-hidden="true" />
+            {typeof icon === "string" ? (
+                <Icon name={icon} class="h-5 w-5" aria-hidden="true" />
+            ) : (
+                <LucideIcon icon={icon} class="h-5 w-5" aria-hidden="true" />
+            )}
             {text !== undefined && <span class="ml-2">{text}</span>}
         </a>
     )

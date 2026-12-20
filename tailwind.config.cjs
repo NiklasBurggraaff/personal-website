@@ -21,7 +21,7 @@ const penumbraColors = {
 };
 
 /** @type {import('tailwindcss').Config} */
-export default {
+module.exports = {
     content: ["./src/**/*.{astro,html,js,jsx,md,mdx,svelte,ts,tsx,vue}"],
     darkMode: "class",
     plugins: [require("@tailwindcss/typography")],
@@ -40,7 +40,7 @@ export default {
                 transparent: "transparent",
             },
             screens: {
-                xs: "480px",
+                xs: "30rem",
             },
             typography: ({ theme }) => ({
                 base: {
@@ -48,7 +48,7 @@ export default {
                         "--tw-prose-body": theme("colors.base[900]"),
                         "--tw-prose-headings": theme("colors.base[900]"),
                         "--tw-prose-lead": theme("colors.base[600]"),
-                        "--tw-prose-links": theme("colors.blue"),
+                        "--tw-prose-links": penumbraColors.blue,
                         "--tw-prose-bold": theme("colors.base[900]"),
                         "--tw-prose-counters": theme("colors.base[600]"),
                         "--tw-prose-bullets": theme("colors.base[400]"),
@@ -64,7 +64,7 @@ export default {
                         "--tw-prose-invert-body": theme("colors.base[100]"),
                         "--tw-prose-invert-headings": theme("colors.base[100]"),
                         "--tw-prose-invert-lead": theme("colors.base[400]"),
-                        "--tw-prose-invert-links": theme("colors.blue"),
+                        "--tw-prose-invert-links": penumbraColors.blue,
                         "--tw-prose-invert-bold": theme("colors.base[100]"),
                         "--tw-prose-invert-counters": theme("colors.base[400]"),
                         "--tw-prose-invert-bullets": theme("colors.base[600]"),

@@ -1,5 +1,5 @@
 import { getCollection, type CollectionEntry } from "astro:content";
-import type { SeriesEntry, SeriesMain } from "./config";
+import type { SeriesEntry, SeriesMain } from "../content.config";
 
 type Overwrite<T, U> = Pick<T, Exclude<keyof T, keyof U>> & U;
 
@@ -15,11 +15,11 @@ export async function getSeries() {
 
     const seriesTitles: { [index: string]: string } = {};
     for (const entry of seriesMains) {
-        seriesTitles[entry.slug] = entry.data.title;
+        seriesTitles[entry.id] = entry.data.title;
     }
 
     return publishedSeries.map((entry) => {
-        const seriesSlug = entry.slug.split("/")[0];
+        const seriesSlug = entry.id.split("/")[0];
         const seriesTitle = seriesTitles[seriesSlug];
 
         return {
@@ -58,7 +58,7 @@ export async function getBlogPosts() {
     return posts.filter((entry) => entry.data.published);
 }
 
-export async function getMainPosts(): Promise<CollectionEntry<"blog" | "series">[]> {
+export async function getMainPosts() {
     const blogsPromise = getBlogPosts();
     const seriesPromise = getSeries();
 
@@ -69,7 +69,7 @@ export async function getMainPosts(): Promise<CollectionEntry<"blog" | "series">
     return [...blogs, ...seriesMain];
 }
 
-export async function getAllPosts(): Promise<CollectionEntry<"blog" | "series">[]> {
+export async function getAllPosts() {
     const blogs = getBlogPosts();
     const series = getSeries();
 

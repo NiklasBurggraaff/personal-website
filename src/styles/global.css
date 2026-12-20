@@ -1,3 +1,12 @@
+@import "tailwindcss";
+@config "../../tailwind.config.cjs";
+
+@layer base {
+    *, ::after, ::before, ::backdrop, ::file-selector-button {
+        border-color: var(--color-gray-200, currentColor);
+    }
+}
+
 @media print {
     astro-dev-toolbar {
         display: none;

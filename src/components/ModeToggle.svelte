@@ -1,6 +1,6 @@
 <script lang="ts">
     import { clsx } from "clsx";
-    import { Moon, Sun } from "lucide-svelte";
+    import { Moon, Sun } from "@lucide/svelte";
     import { onMount } from "svelte";
 
     let timeout: NodeJS.Timeout | undefined = undefined;
@@ -45,7 +45,7 @@
         updateTheme();
     }
 
-    let selected: "light" | "dark" | undefined = undefined;
+    let selected = $state<"light" | "dark">();
 
     onMount(() => {
         selected = document.documentElement.classList.contains("dark") ? "dark" : "light";
@@ -54,7 +54,7 @@
 
 <button
     class={clsx(
-        "relative m-0.5 box-border flex gap-4 rounded-full border-2 border-base-500 p-2 shadow-sm",
+        "relative m-0.5 box-border flex gap-4 rounded-full border-2 border-base-500 p-2 shadow-xs",
         "hover:m-[0.0625rem] hover:border-[3px] hover:border-primary",
         selected === "light" ? "bg-base-300 text-base-700" : "bg-base-900 text-base-400",
         {
@@ -62,7 +62,7 @@
         }
     )}
     title={`Toggle to ${selected === "dark" ? "light" : "dark"} mode`}
-    on:click={() => toggleTheme()}
+    onclick={toggleTheme}
     type="button"
     role="switch"
     aria-checked={selected === "dark"}

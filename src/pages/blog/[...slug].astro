@@ -1,5 +1,5 @@
 ---
-import { type CollectionEntry } from "astro:content";
+import { render } from "astro:content";
 import BlogPost from "../../layouts/BlogPost.astro";
 import { getAllPosts } from "../../content/loadContent";
 import SeriesEntry from "../../layouts/SeriesEntry.astro";
@@ -12,49 +12,33 @@ export async function getStaticPaths() {
     return posts.map((post) => {
         return {
             params: {
-                slug: post.slug,
+                slug: post.id,
             },
             props: post,
         };
     });
 }
-type Props = CollectionEntry<"blog" | "series">;
+type Props = Awaited<ReturnType<typeof getAllPosts>>[number];
 
 const post = Astro.props;
-const { Content } = await post.render();
+const { Content } = await render(post);
 
-function isSeries(post: Props) {
-    if ("series" in post.data) {
-        return post.data.series;
-    }
-
-    return false
-}
-
-function isSeriesMain(post: Props) {
-    if ("main" in post.data) {
-        return post.data.main;
-    }
-
-    return false
-}
 ---
 
 <BaseHead title={post.data.title + " | NB"} description={post.data.description} />
 {
-    isSeries(post) ? (
-        isSeriesMain(post) ? (
-            <SeriesMain slug={post.slug} {...post.data}>
+    post.collection === "series" ? (
+        post.data.main ? (
+            <SeriesMain slug={post.id} {...post.data}>
                 <Content />
             </SeriesMain>
         ) : (
-            // @ts-expect-error
-            <SeriesEntry slug={post.slug} {...post.data}>
+            <SeriesEntry slug={post.id} {...post.data}>
                 <Content />
             </SeriesEntry>
         )
     ) : (
-        <BlogPost slug={post.slug} {...post.data}>
+        <BlogPost slug={post.id} {...post.data}>
             <Content />
         </BlogPost>
     )

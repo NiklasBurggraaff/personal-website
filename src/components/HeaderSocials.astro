@@ -1,12 +1,12 @@
 ---
 import HeaderSocialLink from "./HeaderSocialLink.astro";
-import { Twitter, Linkedin, Github, Gitlab, Ellipsis } from "lucide";
+import { Ellipsis } from "lucide";
 
 const socialItems = [
-    { title: "Twitter", link: "https://twitter.com/niklas_b9", icon: Twitter },
-    { title: "LinkedIn", link: "https://www.linkedin.com/in/niklas-burggraaff/", icon: Linkedin },
-    { title: "GitHub", link: "https://github.com/NiklasBurggraaff", icon: Github },
-    { title: "GitLab", link: "https://gitlab.com/NiklasBurggraaff", icon: Gitlab },
+    { title: "Twitter", link: "https://twitter.com/niklas_b9", icon: "twitter" },
+    { title: "LinkedIn", link: "https://www.linkedin.com/in/niklas-burggraaff/", icon: "linkedin" },
+    { title: "GitHub", link: "https://github.com/NiklasBurggraaff", icon: "github" },
+    { title: "GitLab", link: "https://gitlab.com/NiklasBurggraaff", icon: "gitlab" },
 ];
 ---
 
@@ -14,6 +14,7 @@ const socialItems = [
     <div id="social-menu-container" class="relative h-9">
         <button
             id="social-menu-button"
+            aria-label="Social links"
             aria-haspopup="menu"
             aria-controls="social-menu"
             aria-expanded="false"
@@ -53,7 +54,7 @@ const socialItems = [
 </div>
 
 <div class="hidden items-center justify-end gap-2 pr-2 lg:flex font-body">
-    {socialItems.map((item, i) => <HeaderSocialLink href={item.link} icon={item.icon} index={i} />)}
+    {socialItems.map((item, i) => <HeaderSocialLink href={item.link} icon={item.icon} index={i} aria-label={item.title} />)}
 </div>
 
 <style is:global>

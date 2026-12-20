@@ -22,13 +22,13 @@ const modeBgClass =
             : "bg-yellow";
 ---
 
-<div class="flex-grow"></div>
+<div class="grow"></div>
 <div
     class="sticky bottom-0 overflow-clip w-full bg-darker font-mono z-20"
     transition:name="status-line"
     transition:animate="fade"
 >
-    <div class="mx-auto grid grid-cols-[minmax(0,1fr),5rem]">
+    <div class="mx-auto grid grid-cols-[minmax(0,1fr)_5rem]">
         <div class="flex">
             <div
                 class={`flex gap-4 px-4 items-center ${modeBgClass} text-base-900 dark:text-base-200 z-10`}
@@ -50,7 +50,7 @@ const modeBgClass =
                         <div
                             class="overflow-clip text-nowrap text-ellipsis gap-4 px-4 items-center bg-lighter z-10"
                             set:html={pageTitle}
-                        /></div>
+                        ></div>
                         <div class="-ml-[6.86px] mr-1">
                             <div class="h-[16.9705627485px] w-[16.9705627485px] bg-lighter rotate-45 origin-[20.4%_50%]" />
                         </div>
