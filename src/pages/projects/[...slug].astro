@@ -1,0 +1,35 @@
+---
+import { render } from "astro:content";
+import { FolderTree } from "lucide";
+import Page from "../../layouts/Page.astro";
+import Prose from "../../components/Prose.astro";
+import StatusLine from "../../components/StatusLine.astro";
+import { getProjects, projectPeriod } from "../../content/loadProjects";
+
+export async function getStaticPaths() {
+    return (await getProjects()).map((project) => ({
+        params: { slug: project.id },
+        props: { project },
+    }));
+}
+
+const { project } = Astro.props;
+const { title, description, category, technologies, demo, repository } = project.data;
+const { Content } = await render(project);
+---
+
+<Page {title} subtitle={description} slug={`project-${project.id}`}>
+    <Prose class="mx-auto px-4 pb-16 sm:px-8">
+        <a href="/projects/">← All projects</a>
+        <p>{projectPeriod(project.data)} · {category}</p>
+
+        <h2>Demo</h2>
+        {demo && <p><a href={demo}>Open live demo</a></p>}
+        <Content />
+
+        <p><strong>Stack</strong> · {technologies.join(" · ")}</p>
+        {repository && <p><a href={repository}>View source code</a></p>}
+    </Prose>
+
+    <StatusLine mode="command" section="Projects" sectionIcon={FolderTree} />
+</Page>
