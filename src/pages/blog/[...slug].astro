@@ -1,10 +1,9 @@
 ---
-import { render } from "astro:content";
+import { getEntry, render } from "astro:content";
 import BlogPost from "../../layouts/BlogPost.astro";
-import { getAllPosts } from "../../content/loadContent";
+import { getAllPosts, getSeriesId } from "../../content/loadContent";
 import SeriesEntry from "../../layouts/SeriesEntry.astro";
 import SeriesMain from "../../layouts/SeriesMain.astro";
-import BaseHead from "../../components/BaseHead.astro";
 
 export async function getStaticPaths() {
     const posts = await getAllPosts();
@@ -22,10 +21,12 @@ type Props = Awaited<ReturnType<typeof getAllPosts>>[number];
 
 const post = Astro.props;
 const { Content } = await render(post);
+const seriesId = post.collection === "series" && !post.data.main ? getSeriesId(post) : "";
+const series = seriesId ? await getEntry("series", seriesId) : undefined;
+const seriesTitle = series?.data.published && series.data.main ? series.data.title : undefined;
 
 ---
 
-<BaseHead title={post.data.title + " | NB"} description={post.data.description} />
 {
     post.collection === "series" ? (
         post.data.main ? (
@@ -33,7 +34,7 @@ const { Content } = await render(post);
                 <Content />
             </SeriesMain>
         ) : (
-            <SeriesEntry slug={post.id} {...post.data}>
+            <SeriesEntry slug={post.id} seriesSlug={seriesId} {seriesTitle} {...post.data}>
                 <Content />
             </SeriesEntry>
         )

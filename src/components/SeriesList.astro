@@ -1,13 +1,15 @@
 ---
+import type { SeriesMain } from "../content.config";
 import { getSeriesEntries } from "../content/loadContent";
 
 type Props = {
-    series: string;
+    seriesId: string;
+    groups: SeriesMain["groups"];
 };
 
-const { series } = Astro.props;
+const { seriesId, groups } = Astro.props;
 
-const { groups, entries } = await getSeriesEntries(series);
+const entries = await getSeriesEntries(seriesId);
 
 const groupedEntries = entries.reduce(
     (acc, entry) => {

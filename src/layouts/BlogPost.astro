@@ -2,6 +2,7 @@
 import type { ComponentProps } from "astro/types";
 import Layout from "./Layout.astro";
 import Prose from "../components/Prose.astro";
+import { SITE_TITLE } from "../consts";
 import StatusLine from "../components/StatusLine.astro";
 import { Newspaper } from "lucide";
 
@@ -15,7 +16,7 @@ type Props = {
 const { slug, title, description, pubDate, ...props } = Astro.props;
 ---
 
-<Layout {...props}>
+<Layout {...props} title={`${title} | ${SITE_TITLE}`} {description}>
     <article>
         <Prose class="mx-auto px-8 pb-16 pt-32 print:py-16 md:pt-48">
             <slot name="supertitle" />
@@ -26,7 +27,7 @@ const { slug, title, description, pubDate, ...props } = Astro.props;
                 {
                     pubDate && (
                         <div class="text-[0.8em] text-base-500">
-                            <time datetime={pubDate.toDateString()}>
+                            <time datetime={pubDate.toISOString()}>
                                 {new Date(pubDate).toLocaleDateString(undefined, {
                                     day: "numeric",
                                     month: "short",

@@ -3,7 +3,7 @@ import BlogPost from "./BlogPost.astro";
 
 type Props = {
     index: number;
-    seriesTitle: string;
+    seriesTitle?: string;
     seriesSlug: string;
     slug: string;
     title: string;
@@ -18,7 +18,7 @@ const { index, seriesTitle, seriesSlug, ...props } = Astro.props;
     {
         index !== undefined && (
             <div class="lead" slot="supertitle">
-                <a href={"/blog/" + seriesSlug}>{seriesTitle}</a>[{index}]
+                {seriesTitle && <a href={"/blog/" + seriesSlug}>{seriesTitle}</a>}[{index}]
             </div>
         )
     }
