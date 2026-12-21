@@ -1,0 +1,15 @@
+---
+title: Formula 1 Elo
+description: A Python experiment that replays past Formula 1 seasons to estimate how driver ratings evolve from race to race.
+year: 2022
+category: Data & research
+technologies: [Python, NumPy, Matplotlib]
+---
+
+This sample runs the original rating model over six fictional races with eight evenly rated drivers. Drivers A, B and C trade wins. The other drivers are shown in gray. Each driver starts at 1,500, then gains or loses rating as their finishing share differs from the expected share.
+
+![Line chart showing three highlighted drivers gaining rating over six synthetic races, starting level at 1500](./formula-1-elo/synthetic-races.png)
+
+## Technical details
+
+I worked on the experiment from March to May 2022. The script walks seasons from 1980 through 2021, starts new drivers at 1,500, and compares each driver against the rest of the field using pairwise rating differences. NumPy calculates expected scores. Matplotlib plots the resulting rating histories over successive events.
