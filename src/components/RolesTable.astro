@@ -1,0 +1,52 @@
+---
+export type Role = {
+  role: string;
+  tools?: string[];
+  info?: string[];
+  startDate?: string;
+  endDate: string;
+};
+
+type Props = {
+  roles: Role[];
+  boldRoles?: boolean;
+};
+
+const roles = Astro.props.roles;
+const boldRoles = Astro.props.boldRoles ?? false;
+---
+
+<div class="w-full">
+  {
+    roles.map((role) => (
+      <div>
+        <div class="flex w-full justify-between items-center gap-x-2">
+          <div class="flex gap-x-1 justify-between w-full flex-wrap items-center ">
+            <div class={"pl-2" + (boldRoles ? " font-semibold" : "")}>- {role.role}</div>
+            {role.tools &&
+              <div class="flex flex-row gap-1">
+                {role.tools.map((tool) => (
+                  <div class="px-2 border-[1px] h-7 text-base leading-7 border-base-200 rounded-full">{tool}</div>
+                ))}
+              </div>
+            }
+          </div>
+          <div class="flex justify-end">
+            {role.startDate && (
+              <>
+                <div class="font-mono text-base text-right w-20">{role.startDate}</div>
+                <div class="font-mono text-base w-5 px-1">-</div>
+              </>
+            )}
+            <div class="font-mono text-base text-left w-20">{role.endDate}</div>
+          </div>
+        </div>
+        {role.info &&
+          role.info.map((info) => (
+            <div>{info}</div>
+          ))
+        }
+      </div>
+    ))
+  }
+</div>

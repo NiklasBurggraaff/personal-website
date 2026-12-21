@@ -2,10 +2,178 @@
 import { GraduationCap } from "lucide";
 import Page from "../../layouts/Page.astro";
 import StatusLine from "../../components/StatusLine.astro";
+import RolesTable from "../../components/RolesTable.astro";
+import Prose from "../../components/Prose.astro";
 ---
 
 <Page title="CV" subtitle="If you are interested in my career" slug="cv">
-    <section>Content...</section>
+    <Prose class="mx-auto px-8 pb-16 max-w-4xl relative" id="one-page-cv">
+        <h1>Niklas Burggraaff</h1>
+        <div class="absolute top-28f right-0 flex flex-col text-right">
+            <a href="mailto:niklasburggraaff@gmail.com" class="underline">
+                niklasburggraaff@gmail.com
+            </a>
+            <a
+                href="https://www.linkedin.com/in/niklas-burggraaff/"
+                target="_blank"
+                class="underline"
+            >
+                LinkedIn.com/in/niklas-burggraaff
+            </a>
+            <a href="https://www.gitlab.com/niklasburggraaff" target="_blank" class="underline">
+                GitLab.com/niklasburggraaff
+            </a>
+        </div>
+        <div>
+            <h2>Technical Experience</h2>
+            <h3>Red Bull Technology</h3>
+            <div class="flex flex-row justify-between flex-wrap *:!my-0">
+                <p>Working in group responsible for wind tunnel systems for aero testing.</p>
+                <p class="font-bold">2x F1 world champion</p>
+            </div>
+            <RolesTable
+                roles={[
+                    {
+                        role: "Junior Systems Engineer",
+                        tools: ["C#", ".NET", "React", "WPF"],
+                        info: [
+                            "Responsible for two wind tunnel systems including collaboration with suppliers.",
+                            "Developed app template with React and webview2 in WPF. Used for app to tune parameters.",
+                        ],
+                        startDate: "Aug 2024",
+                        endDate: "Present",
+                    },
+                    {
+                        role: "Aero Systems Development Student Placement",
+                        tools: ["Python", "MATLAB"],
+                        info: [
+                            "Improved interface in React frontend and performance Flask backend on handheld device.",
+                            "Automatically generate Simulink model from XML setup file and common build process.",
+                            "Most Committed Student 2022 award. Supported Race Strategy the most F1 sessions.",
+                        ],
+                        startDate: "Jun 2021",
+                        endDate: "Jul 2022",
+                    },
+                ]}
+            />
+            <h3>Edinburgh University Formula Student</h3>
+            <div class="flex flex-row justify-between flex-wrap *:!my-0">
+                <p>Student team designing, building, and developingx autonomous vehicle.</p>
+                <p class="font-bold">7x FSUK AI winner.</p>
+            </div>
+            <RolesTable
+                roles={[
+                    {
+                        role: "Technical Director",
+                        info: [
+                            "Responsible for managing over 100 members building UK's first FS-AI vehicle.",
+                        ],
+                        startDate: "Aug 2023",
+                        endDate: "Jul 2024",
+                    },
+                    {
+                        role: "Software Infrastructure Team Lead",
+                        tools: ["Python", "AWS", "React"],
+                        info: [
+                            "Designed and managed development of data system with application, storage, and CLI.",
+                        ],
+                        startDate: "Jun 2021",
+                        endDate: "Jul 2022",
+                    },
+                    {
+                        role: "Planning and Control Team Lead",
+                        info: [
+                            "Managed and provided technical leadership to 4-6 members in remote environment.",
+                        ],
+                        startDate: "Aug 2020",
+                        endDate: "Jul 2021",
+                    },
+                    {
+                        role: "Software Infrastructure Developer",
+                        tools: ["C++", "Python", "GitLab"],
+                        info: [
+                            "Implemented integration tests in CI pipeline completing missions in our simulation.",
+                            "Improved our open-source simulation's vehicle dynamics providing vehicle model interface.",
+                        ],
+                        startDate: "Oct 2019",
+                        endDate: "Jul 2020",
+                    },
+                ]}
+            />
+        </div>
+        <div>
+            <h2>Education</h2>
+            <h3>The University of Edinburgh</h3>
+            <RolesTable
+                roles={[
+                    {
+                        role: "BSc Computer Science",
+                        tools: ["Haskell", "SQLite"],
+                        info: [
+                            "Honours Project: Native support for bag operations in SQLite.",
+                            "Quoridor AI Master 1st prize - Developed AI playing Quoridor board game.",
+                            "Informatics Football Club captain - Manage tactics and relationship with school for funding.",
+                        ],
+                        startDate: "Sep 2019",
+                        endDate: "Jun 2024",
+                    },
+                ]}
+            />
+            <h3>International School Rijnlands Lyceum Oegstgeest</h3>
+            <RolesTable
+                roles={[
+                    {
+                        role: "IB Diploma Bilingual Diploma (38/45 points)",
+                        tools: ["Python", "Swift"],
+                        startDate: "Apr 2018",
+                        endDate: "May 2019",
+                    },
+                ]}
+            />
+            <p>
+                Extended Essay DP Title: Use of the Fourier transform in speech recognition.
+                <br />
+                <span class="pl-1 pr-1">-</span>
+                Developed system achieving a median accuracy in recognizing phonemes of 91.4%.
+            </p>
+            <p>Personal Project MYP: Developed and published iOS game UFO-Nick.</p>
+            <div class="mt-1"></div>
+            <div class="grid w-full grid-cols-[4fr_5fr_5rem] gap-x-">
+                <div class="font-mono">### Leiden University</div>
+                <div>Computer Science Pre-University</div>
+                <div class="font-mono text-sm">Mar 2018</div>
+                <div class="font-mono">### Oxford Summer Courses</div>
+                <div>Computer Science</div>
+                <div class="font-mono text-sm">Aug 2018</div>
+            </div>
+        </div>
+        <h3>Certifications</h3>
+        <RolesTable
+            roles={[
+                {
+                    role: "Technical Internship Experience Bright Network",
+                    endDate: "Jul 2020",
+                },
+                {
+                    role: "JPMorgan Chase Software Engineering Virtual Experience",
+                    endDate: "May 2020",
+                },
+            ]}
+            boldRoles={false}
+        />
+    </Prose>
 
     <StatusLine mode="visual" section="CV" sectionIcon={GraduationCap} />
 </Page>
+
+<style>
+    @media print {
+        header,
+        footer {
+            visibility: hidden;
+        }
+        /* * {
+            display: none !important;
+        } */
+    }
+</style>
