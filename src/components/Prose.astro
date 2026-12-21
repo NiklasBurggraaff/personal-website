@@ -11,6 +11,8 @@ const { class: className, ...props } = Astro.props;
 </div>
 
 <style is:global>
+    @reference "../styles/global.css";
+
     .prose {
         @apply prose-base print:!prose-sm md:prose-lg lg:prose-xl print:max-w-full;
         @apply font-body prose-headings:font-mono prose-lead:font-mono;

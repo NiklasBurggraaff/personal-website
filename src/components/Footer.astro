@@ -19,18 +19,18 @@ const today = new Date();
 
 <footer
     class:list={[
-        "flex w-full items-center justify-center p-8 shadow-inner",
-        "z-20 print:shadow-none",
+        "flex w-full items-center justify-center p-8 inset-shadow-sm",
+        "z-20 print:inset-shadow-none",
     ]}
     id="footer"
 >
     <div
         class:list={[
             "flex w-full max-w-6xl flex-wrap justify-between gap-x-16 gap-y-8",
-            "sm:flex-row md:flex-nowrap lg:grid lg:grid-cols-[1fr,auto,1fr] print:lg:grid-cols-[1fr,1fr]",
+            "sm:flex-row md:flex-nowrap lg:grid lg:grid-cols-[1fr_auto_1fr] print:lg:grid-cols-2",
         ]}
     >
-        <div class="flex flex-grow flex-col gap-2 lg:justify-center">
+        <div class="flex grow flex-col gap-2 lg:justify-center">
             <div class="flex w-full items-center justify-between">
                 <a
                     href="/"
@@ -47,11 +47,11 @@ const today = new Date();
         </div>
         <div
             class:list={[
-                "order-last flex flex-grow flex-wrap gap-4 font-body",
+                "order-last flex grow flex-wrap gap-4 font-body",
                 "xs:col-span-2 xs:justify-center xs:gap-8 md:order-none md:col-span-1",
             ]}
         >
-            <div class="flex-grow xs:text-right">
+            <div class="grow xs:text-right">
                 <h2 class="pb-2 font-mono text-xl">Tools</h2>
                 <p>
                     Developed with
@@ -97,7 +97,7 @@ const today = new Date();
                     </a>
                 </p>
             </div>
-            <div class="flex-grow">
+            <div class="grow">
                 <h2 class="pb-2 font-mono text-xl">Styling</h2>
                 <p>
                     <a

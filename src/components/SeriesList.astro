@@ -35,7 +35,7 @@ const groupedEntries = entries.reduce(
         <div>
             <h2>{group}</h2>
             <ol class="flex flex-col gap-2 px-0 not-prose">
-                {entries.map(({ slug, data: { index, title, description } }) => (
+                {entries.map(({ id: slug, data: { index, title, description } }) => (
                     <li
                         class="flex-1 flex group
                         transition-transform hover:rotate-1 hover:scale-105
@@ -48,7 +48,7 @@ const groupedEntries = entries.reduce(
                         </div>
                         <a
                             href={"/blog/" + slug}
-                            class="flex-1 bg-lighter rounded-xl shadow-sm z-10 p-4 gap-4 !no-underline print:shadow-none"
+                            class="flex-1 bg-lighter rounded-xl shadow-xs z-10 p-4 gap-4 !no-underline print:shadow-none"
                         >
                             <h5
                                 class="text-xl before:content-['#_'] md:text-2xl

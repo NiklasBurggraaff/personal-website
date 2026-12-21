@@ -1,4 +1,6 @@
-import { defineCollection, z } from "astro:content";
+import { defineCollection } from "astro:content";
+import { glob } from "astro/loaders";
+import { z } from "astro/zod";
 
 export const blogSchema = z.object({
     published: z.boolean().default(false),
@@ -10,7 +12,7 @@ export const blogSchema = z.object({
 export type BlogPost = z.infer<typeof blogSchema>;
 
 const blog = defineCollection({
-    type: "content",
+    loader: glob({ pattern: "**/*.{md,mdx}", base: "./src/content/blog" }),
     schema: blogSchema,
 });
 
@@ -61,7 +63,7 @@ export type SeriesMain = z.infer<typeof seriesMain>;
 export type SeriesEntry = z.infer<typeof seriesEntry>;
 
 const series = defineCollection({
-    type: "content",
+    loader: glob({ pattern: "**/*.{md,mdx}", base: "./src/content/series" }),
     schema: z.union([seriesEntry, seriesMain]),
 });
 
