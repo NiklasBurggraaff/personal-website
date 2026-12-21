@@ -16,6 +16,14 @@ export async function getStaticPaths() {
 const { project } = Astro.props;
 const { title, description, category, technologies, demo, repository } = project.data;
 const { Content } = await render(project);
+
+const embeddableDemoOrigins = new Set([
+    "https://infi-aoc2022.vercel.app",
+    "https://pick-framework.vercel.app",
+    "https://svelte-runia.vercel.app",
+    "https://svelte-transition-explorer.vercel.app",
+]);
+const embeddedDemo = demo && embeddableDemoOrigins.has(new URL(demo).origin) ? demo : undefined;
 ---
 
 <Page {title} subtitle={description} slug={`project-${project.id}`}>
@@ -25,6 +33,16 @@ const { Content } = await render(project);
 
         <h2>Demo</h2>
         {demo && <p><a href={demo}>Open live demo</a></p>}
+        {embeddedDemo && (
+            <iframe
+                src={embeddedDemo}
+                title={`${title} interactive demo`}
+                loading="lazy"
+                referrerpolicy="no-referrer"
+                sandbox="allow-scripts allow-same-origin allow-forms"
+                class="border-lighter h-[34rem] w-full rounded-xl border md:h-[44rem]"
+            ></iframe>
+        )}
         <Content />
 
         <p><strong>Stack</strong> · {technologies.join(" · ")}</p>
