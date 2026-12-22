@@ -8,8 +8,8 @@ demo: https://svelte-transition-explorer.vercel.app/
 repository: https://github.com/NiklasBurggraaff/svelte-transition-explorer
 ---
 
-Pick a transition such as **fly**, change the offset and easing, then toggle the preview. The page generates the imports, directive and a complete example component from the selected settings.
+Pick **fly**, change the easing or offset, and toggle the preview.
 
 ## Technical details
 
-I built the explorer in May 2023 with SvelteKit. A shared transition configuration drives the controls for delay, duration, easing and transition-specific values. The visual preview and copyable code read from the same settings, so changing a control updates both.
+I built it in May 2023 with SvelteKit. The preview and copyable component use the same settings.
