@@ -1,0 +1,19 @@
+---
+title: Boids
+description: "A flocking simulation that explores how local behavior creates group movement."
+year: 2021
+category: "Games & simulations"
+technologies: ["Java", "Processing"]
+---
+
+import BoidsDemo from "../../components/BoidsDemo.astro";
+
+<BoidsDemo />
+
+## Why I built it
+
+I remember seeing a flocking simulation and wanting to make my own. I wanted to see how a flock could move together when each boid only responds to its neighbours.
+
+I built the original in Java with Processing. Each boid moves towards nearby neighbours, gives closer ones space, and adjusts its heading to match the group. The demo brings those rules to the browser so you can see what happens when you turn one of them down.
+
+I’d like to try presets that capture how different birds flock and see how they look in a 3D environment.
