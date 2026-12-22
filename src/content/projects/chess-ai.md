@@ -17,3 +17,7 @@ To run it locally, install dependencies with `npm ci` and build with `npm run bu
 ## Technical details
 
 I implemented the game state, piece-specific movement, position and move types, and the browser board separately. Later work explored reversible moves and a tree for navigating move history. The project was also a way to learn a complete development workflow, using Jest for unit tests, TypeDoc for API documentation and GitLab CI to run the build and tests.
+
+### Modeling a move
+
+The rules logic represents positions, pieces and moves independently of the board element. That made it possible to exercise movement in unit tests. In the later undo/redo branch, I added reversible moves and experimented with copying positions and navigating a tree of move sequences. The public board demo shows the earlier playable UI.
