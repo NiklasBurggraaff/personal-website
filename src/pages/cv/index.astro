@@ -1,55 +1,72 @@
 ---
 import { GraduationCap } from "lucide";
-import Page from "../../layouts/Page.astro";
+import Layout from "../../layouts/Layout.astro";
 import StatusLine from "../../components/StatusLine.astro";
 import RolesTable from "../../components/RolesTable.astro";
 import Prose from "../../components/Prose.astro";
 ---
 
-<Page title="CV" subtitle="If you are interested in my career" slug="cv">
-    <Prose class="mx-auto px-8 pb-16 max-w-4xl relative" id="one-page-cv">
-        <h1>Niklas Burggraaff</h1>
-        <div class="absolute top-28f right-0 flex flex-col text-right">
-            <a href="mailto:niklasburggraaff@gmail.com" class="underline">
-                niklasburggraaff@gmail.com
-            </a>
-            <a
-                href="https://www.linkedin.com/in/niklas-burggraaff/"
-                target="_blank"
-                class="underline"
-            >
-                LinkedIn.com/in/niklas-burggraaff
-            </a>
-            <a href="https://www.gitlab.com/niklasburggraaff" target="_blank" class="underline">
-                GitLab.com/niklasburggraaff
-            </a>
+<Layout title="CV | Niklas Burggraaff" description="Technical experience and education of Niklas Burggraaff">
+    <div class="mx-auto flex max-w-4xl justify-end px-5 pt-6 sm:px-8 print:hidden">
+        <button
+            id="download-cv"
+            type="button"
+            class="cursor-pointer rounded border border-current px-3 py-2 font-mono text-sm hover:underline focus-visible:outline-2 focus-visible:outline-offset-2"
+        >
+            Download CV
+        </button>
+    </div>
+
+    <Prose class="mx-auto max-w-4xl px-5 pb-10 pt-4 sm:px-8" id="one-page-cv">
+        <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
+            <h1 class="!mb-0">Niklas Burggraaff</h1>
+            <address class="flex min-w-0 flex-col text-sm not-italic [overflow-wrap:anywhere] sm:text-right">
+                <a href="mailto:niklasburggraaff@gmail.com" class="underline">
+                    niklasburggraaff@gmail.com
+                </a>
+                <a
+                    href="https://www.linkedin.com/in/niklas-burggraaff/"
+                    target="_blank"
+                    class="underline"
+                >
+                    LinkedIn.com/in/niklas-burggraaff
+                </a>
+                <a href="https://www.gitlab.com/niklasburggraaff" target="_blank" class="underline">
+                    GitLab.com/niklasburggraaff
+                </a>
+            </address>
         </div>
         <div>
             <h2>Technical Experience</h2>
             <h3>Red Bull Technology</h3>
             <div class="flex flex-row justify-between flex-wrap *:!my-0">
-                <p>Working in group responsible for wind tunnel systems for aero testing.</p>
-                <p class="font-bold">2x F1 world champion</p>
+                <p>Develops wind tunnel systems for aerodynamic testing.</p>
+                <p class="font-bold">Team achievement: two F1 world championships</p>
             </div>
             <RolesTable
                 roles={[
                     {
+                        role: "Systems Engineer",
+                        startDate: "2025",
+                        endDate: "Present",
+                    },
+                    {
                         role: "Junior Systems Engineer",
                         tools: ["C#", ".NET", "React", "WPF"],
                         info: [
-                            "Responsible for two wind tunnel systems including collaboration with suppliers.",
-                            "Developed app template with React and webview2 in WPF. Used for app to tune parameters.",
+                            "Own two wind tunnel systems and coordinate with suppliers.",
+                            "Built a reusable React and WebView2 template for WPF, then used it to build a parameter-tuning app.",
                         ],
                         startDate: "Aug 2024",
-                        endDate: "Present",
+                        endDate: "2025",
                     },
                     {
                         role: "Aero Systems Development Student Placement",
                         tools: ["Python", "MATLAB"],
                         info: [
-                            "Improved interface in React frontend and performance Flask backend on handheld device.",
-                            "Automatically generate Simulink model from XML setup file and common build process.",
-                            "Most Committed Student 2022 award. Supported Race Strategy the most F1 sessions.",
+                            "Improved the React interface and Flask backend performance for a handheld device.",
+                            "Automated Simulink model generation from an XML setup file and a shared build process.",
+                            "Received the 2022 Most Committed Student award and supported Race Strategy during F1 sessions.",
                         ],
                         startDate: "Jun 2021",
                         endDate: "Jul 2022",
@@ -58,15 +75,15 @@ import Prose from "../../components/Prose.astro";
             />
             <h3>Edinburgh University Formula Student</h3>
             <div class="flex flex-row justify-between flex-wrap *:!my-0">
-                <p>Student team designing, building, and developingx autonomous vehicle.</p>
-                <p class="font-bold">7x FSUK AI winner.</p>
+                <p>Student team that designs and builds autonomous vehicles.</p>
+                <p class="font-bold">Team achievement: seven FSUK AI wins</p>
             </div>
             <RolesTable
                 roles={[
                     {
                         role: "Technical Director",
                         info: [
-                            "Responsible for managing over 100 members building UK's first FS-AI vehicle.",
+                            "Led more than 100 team members building the UK's first FS-AI vehicle.",
                         ],
                         startDate: "Aug 2023",
                         endDate: "Jul 2024",
@@ -111,8 +128,8 @@ import Prose from "../../components/Prose.astro";
                         tools: ["Haskell", "SQLite"],
                         info: [
                             "Honours Project: Native support for bag operations in SQLite.",
-                            "Quoridor AI Master 1st prize - Developed AI playing Quoridor board game.",
-                            "Informatics Football Club captain - Manage tactics and relationship with school for funding.",
+                            "Won first prize at Quoridor AI Master for an AI that plays the board game Quoridor.",
+                            "Captained the Informatics Football Club, managed tactics, and liaised with the school on funding.",
                         ],
                         startDate: "Sep 2019",
                         endDate: "Jun 2024",
@@ -123,7 +140,7 @@ import Prose from "../../components/Prose.astro";
             <RolesTable
                 roles={[
                     {
-                        role: "IB Diploma Bilingual Diploma (38/45 points)",
+                        role: "IB Bilingual Diploma (38/45 points)",
                         tools: ["Python", "Swift"],
                         startDate: "Apr 2018",
                         endDate: "May 2019",
@@ -137,43 +154,66 @@ import Prose from "../../components/Prose.astro";
                 Developed system achieving a median accuracy in recognizing phonemes of 91.4%.
             </p>
             <p>Personal Project MYP: Developed and published iOS game UFO-Nick.</p>
-            <div class="mt-1"></div>
-            <div class="grid w-full grid-cols-[4fr_5fr_5rem] gap-x-">
-                <div class="font-mono">### Leiden University</div>
-                <div>Computer Science Pre-University</div>
-                <div class="font-mono text-sm">Mar 2018</div>
-                <div class="font-mono">### Oxford Summer Courses</div>
-                <div>Computer Science</div>
-                <div class="font-mono text-sm">Aug 2018</div>
-            </div>
         </div>
-        <h3>Certifications</h3>
-        <RolesTable
-            roles={[
-                {
-                    role: "Technical Internship Experience Bright Network",
-                    endDate: "Jul 2020",
-                },
-                {
-                    role: "JPMorgan Chase Software Engineering Virtual Experience",
-                    endDate: "May 2020",
-                },
-            ]}
-            boldRoles={false}
-        />
     </Prose>
 
-    <StatusLine mode="visual" section="CV" sectionIcon={GraduationCap} />
-</Page>
+    <div class="print:hidden">
+        <StatusLine mode="visual" section="CV" sectionIcon={GraduationCap} />
+    </div>
+</Layout>
 
-<style>
-    @media print {
-        header,
-        footer {
-            visibility: hidden;
+<script>
+    document.addEventListener("click", (event) => {
+        if (event.target instanceof Element && event.target.closest("#download-cv")) {
+            window.print();
         }
-        /* * {
+    });
+</script>
+
+<style is:global>
+    @page cv-a4 {
+        size: A4 portrait;
+        margin: 10mm;
+    }
+
+    @media print {
+        body:has(#one-page-cv) {
+            page: cv-a4;
+            display: block;
+            min-height: 0;
+            background: white;
+            color: black;
+        }
+
+        body:has(#one-page-cv) > :not(main),
+        main:has(> #one-page-cv) > :not(#one-page-cv) {
             display: none !important;
-        } */
+        }
+
+        main:has(> #one-page-cv) {
+            display: block;
+        }
+
+        #one-page-cv {
+            max-width: none;
+            padding: 0;
+            font-size: 10pt !important;
+            line-height: 1.2 !important;
+        }
+
+        #one-page-cv :is(h1, h2, h3, h4) {
+            break-after: avoid;
+            line-height: 1.2;
+        }
+
+        #one-page-cv :is(h1, h2, h3, h4)::before {
+            content: none;
+        }
+
+        #one-page-cv h1 { font-size: 22pt; }
+        #one-page-cv h2 { font-size: 13pt; margin-block: 6pt 2pt; }
+        #one-page-cv h3 { font-size: 11pt; margin-block: 4pt 2pt; }
+        #one-page-cv p { margin-block: 2pt; }
+        #one-page-cv :is(address, span) { line-height: inherit; }
     }
 </style>
