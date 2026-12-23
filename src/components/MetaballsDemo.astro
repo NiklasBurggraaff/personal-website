@@ -1,0 +1,133 @@
+<metaballs-demo class="not-prose block">
+    <p id="metaballs-instructions" class="mb-3">
+        Press Play to watch the shapes merge and separate. Lower the cutoff to make them join
+        from farther away.
+    </p>
+    <canvas
+        width="200"
+        height="200"
+        role="img"
+        aria-label="Moving shapes that merge when they get close"
+        aria-describedby="metaballs-instructions"
+        class="aspect-square w-full max-w-lg rounded-lg border border-lighter bg-white"
+    >
+        The sketch shows five moving shapes whose fields blend together.
+    </canvas>
+    <div class="mt-3 flex flex-wrap items-center gap-3">
+        <button type="button" class="rounded border border-lighter px-3 py-1" data-play disabled>
+            Play
+        </button>
+        <label class="flex items-center gap-2">
+            Field cutoff
+            <input
+                type="range"
+                min="0.4"
+                max="2"
+                step="0.05"
+                value="1"
+                class="w-28"
+                data-cutoff
+                disabled
+            />
+        </label>
+    </div>
+    <noscript><p>Enable JavaScript to run the sketch.</p></noscript>
+</metaballs-demo>
+
+<script>
+    const worldSize = 500;
+
+    class MetaballsDemo extends HTMLElement {
+        #frame: number | undefined;
+        #listeners: AbortController | undefined;
+
+        connectedCallback() {
+            const canvas = this.querySelector("canvas");
+            const context = canvas?.getContext("2d");
+            const play = this.querySelector<HTMLButtonElement>("[data-play]");
+            const cutoff = this.querySelector<HTMLInputElement>("[data-cutoff]");
+            if (!canvas || !context || !play || !cutoff) return;
+
+            this.#listeners = new AbortController();
+            const { signal } = this.#listeners;
+            play.disabled = cutoff.disabled = false;
+            play.textContent = "Play";
+
+            const balls = [
+                { x: 115, y: 170, vx: 80, vy: 23, size: 150 },
+                { x: 264, y: 160, vx: -50, vy: 46, size: 225 },
+                { x: 385, y: 320, vx: -90, vy: 29, size: 105 },
+                { x: 179, y: 360, vx: 60, vy: -72, size: 130 },
+                { x: 320, y: 395, vx: -42, vy: -65, size: 85 },
+            ];
+            const pixels = context.createImageData(canvas.width, canvas.height);
+            const scale = worldSize / canvas.width;
+            const draw = () => {
+                const fieldCutoff = cutoff.valueAsNumber;
+                let pixel = 0;
+                for (let y = 0; y < canvas.height; y++) {
+                    for (let x = 0; x < canvas.width; x++) {
+                        let field = 0;
+                        for (const ball of balls) {
+                            const dx = ball.x - x * scale;
+                            const dy = ball.y - y * scale;
+                            // The original Processing sketch adds each ball's inverse-square field.
+                            field += (20 * ball.size) / (dx * dx + dy * dy);
+                        }
+                        const shade = field > fieldCutoff ? 20 : 255;
+                        pixels.data[pixel++] = shade;
+                        pixels.data[pixel++] = shade;
+                        pixels.data[pixel++] = shade;
+                        pixels.data[pixel++] = 255;
+                    }
+                }
+                context.putImageData(pixels, 0, 0);
+            };
+
+            let previousTime: number | undefined;
+            const animate = (time: number) => {
+                const elapsed = Math.min((time - (previousTime ?? time)) / 1000, 0.05);
+                previousTime = time;
+                for (const ball of balls) {
+                    ball.x += ball.vx * elapsed;
+                    ball.y += ball.vy * elapsed;
+                    if (ball.x < 0 || ball.x > worldSize) {
+                        ball.x = Math.min(worldSize, Math.max(0, ball.x));
+                        ball.vx *= -1;
+                    }
+                    if (ball.y < 0 || ball.y > worldSize) {
+                        ball.y = Math.min(worldSize, Math.max(0, ball.y));
+                        ball.vy *= -1;
+                    }
+                }
+                draw();
+                this.#frame = requestAnimationFrame(animate);
+            };
+
+            play.addEventListener("click", () => {
+                if (this.#frame === undefined) {
+                    previousTime = undefined;
+                    this.#frame = requestAnimationFrame(animate);
+                    play.textContent = "Pause";
+                } else {
+                    this.#stop();
+                    play.textContent = "Play";
+                }
+            }, { signal });
+            cutoff.addEventListener("input", draw, { signal });
+            draw();
+        }
+
+        disconnectedCallback() {
+            this.#stop();
+            this.#listeners?.abort();
+        }
+
+        #stop() {
+            if (this.#frame !== undefined) cancelAnimationFrame(this.#frame);
+            this.#frame = undefined;
+        }
+    }
+
+    customElements.define("metaballs-demo", MetaballsDemo);
+</script>
