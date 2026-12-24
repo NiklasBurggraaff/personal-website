@@ -1,0 +1,69 @@
+"""Print the built CV with Chrome and check its A4 layout."""
+
+import argparse
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+import subprocess
+from tempfile import TemporaryDirectory
+from threading import Thread
+
+from pypdf import PdfReader
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--chrome", default="google-chrome")
+    args = parser.parse_args()
+
+    dist = Path(__file__).resolve().parents[1] / "dist"
+    if not (dist / "cv" / "index.html").is_file():
+        raise SystemExit("Run pnpm build before checking the printed CV.")
+
+    handler = partial(SimpleHTTPRequestHandler, directory=dist)
+    with TemporaryDirectory() as directory, ThreadingHTTPServer(
+        ("127.0.0.1", 0), handler
+    ) as server:
+        pdf = Path(directory) / "cv.pdf"
+        thread = Thread(target=server.serve_forever)
+        thread.start()
+        try:
+            subprocess.run(
+                [
+                    args.chrome,
+                    "--headless",
+                    "--disable-gpu",
+                    "--no-pdf-header-footer",
+                    f"--user-data-dir={Path(directory) / 'profile'}",
+                    f"--print-to-pdf={pdf}",
+                    f"http://127.0.0.1:{server.server_port}/cv/",
+                ],
+                check=True,
+                timeout=60,
+            )
+        finally:
+            server.shutdown()
+            thread.join()
+
+        if not pdf.is_file():
+            raise SystemExit("Chrome did not produce a CV PDF.")
+
+        reader = PdfReader(pdf)
+        if len(reader.pages) != 1:
+            raise SystemExit(f"Expected one CV page, got {len(reader.pages)}.")
+
+        page = reader.pages[0]
+        width, height = float(page.mediabox.width), float(page.mediabox.height)
+        if abs(width - 595.28) > 2 or abs(height - 841.89) > 2:
+            raise SystemExit(f"Expected portrait A4, got {width:.1f} × {height:.1f} pt.")
+
+        # PDF extraction can insert spaces between individual glyphs.
+        text = "".join(page.extract_text().split())
+        if "UFO-Nick" not in text or "DownloadCV" in text:
+            raise SystemExit("Expected the final CV entry and no download button in print.")
+
+    print("CV prints on one A4 page.")
+
+
+if __name__ == "__main__":
+    main()

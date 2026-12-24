@@ -1,11 +1,219 @@
 ---
 import { GraduationCap } from "lucide";
-import Page from "../../layouts/Page.astro";
+import Layout from "../../layouts/Layout.astro";
 import StatusLine from "../../components/StatusLine.astro";
+import RolesTable from "../../components/RolesTable.astro";
+import Prose from "../../components/Prose.astro";
 ---
 
-<Page title="CV" subtitle="If you are interested in my career" slug="cv">
-    <section>Content...</section>
+<Layout title="CV | Niklas Burggraaff" description="Technical experience and education of Niklas Burggraaff">
+    <div class="mx-auto flex max-w-4xl justify-end px-5 pt-6 sm:px-8 print:hidden">
+        <button
+            id="download-cv"
+            type="button"
+            class="cursor-pointer rounded border border-current px-3 py-2 font-mono text-sm hover:underline focus-visible:outline-2 focus-visible:outline-offset-2"
+        >
+            Download CV
+        </button>
+    </div>
 
-    <StatusLine mode="visual" section="CV" sectionIcon={GraduationCap} />
-</Page>
+    <Prose class="mx-auto max-w-4xl px-5 pb-10 pt-4 sm:px-8" id="one-page-cv">
+        <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
+            <h1 class="!mb-0">Niklas Burggraaff</h1>
+            <address class="flex min-w-0 flex-col text-sm not-italic [overflow-wrap:anywhere] sm:text-right">
+                <a href="mailto:niklasburggraaff@gmail.com" class="underline">
+                    niklasburggraaff@gmail.com
+                </a>
+                <a
+                    href="https://www.linkedin.com/in/niklas-burggraaff/"
+                    target="_blank"
+                    class="underline"
+                >
+                    LinkedIn.com/in/niklas-burggraaff
+                </a>
+                <a href="https://www.gitlab.com/niklasburggraaff" target="_blank" class="underline">
+                    GitLab.com/niklasburggraaff
+                </a>
+            </address>
+        </div>
+        <div>
+            <h2>Technical Experience</h2>
+            <h3>Red Bull Technology</h3>
+            <div class="flex flex-row justify-between flex-wrap *:!my-0">
+                <p>Develops wind tunnel systems for aerodynamic testing.</p>
+                <p class="font-bold">Team achievement: two F1 world championships</p>
+            </div>
+            <RolesTable
+                roles={[
+                    {
+                        role: "Systems Engineer",
+                        startDate: "2025",
+                        endDate: "Present",
+                    },
+                    {
+                        role: "Junior Systems Engineer",
+                        tools: ["C#", ".NET", "React", "WPF"],
+                        info: [
+                            "Own two wind tunnel systems and coordinate with suppliers.",
+                            "Built a reusable React and WebView2 template for WPF, then used it to build a parameter-tuning app.",
+                        ],
+                        startDate: "Aug 2024",
+                        endDate: "2025",
+                    },
+                    {
+                        role: "Aero Systems Development Student Placement",
+                        tools: ["Python", "MATLAB"],
+                        info: [
+                            "Improved the React interface and Flask backend performance for a handheld device.",
+                            "Automated Simulink model generation from an XML setup file and a shared build process.",
+                            "Received the 2022 Most Committed Student award and supported Race Strategy during F1 sessions.",
+                        ],
+                        startDate: "Jun 2021",
+                        endDate: "Jul 2022",
+                    },
+                ]}
+            />
+            <h3>Edinburgh University Formula Student</h3>
+            <div class="flex flex-row justify-between flex-wrap *:!my-0">
+                <p>Student team that designs and builds autonomous vehicles.</p>
+                <p class="font-bold">Team achievement: seven FSUK AI wins</p>
+            </div>
+            <RolesTable
+                roles={[
+                    {
+                        role: "Technical Director",
+                        info: [
+                            "Led more than 100 team members building the UK's first FS-AI vehicle.",
+                        ],
+                        startDate: "Aug 2023",
+                        endDate: "Jul 2024",
+                    },
+                    {
+                        role: "Software Infrastructure Team Lead",
+                        tools: ["Python", "AWS", "React"],
+                        info: [
+                            "Designed and managed development of data system with application, storage, and CLI.",
+                        ],
+                        startDate: "Jun 2021",
+                        endDate: "Jul 2022",
+                    },
+                    {
+                        role: "Planning and Control Team Lead",
+                        info: [
+                            "Managed and provided technical leadership to 4-6 members in remote environment.",
+                        ],
+                        startDate: "Aug 2020",
+                        endDate: "Jul 2021",
+                    },
+                    {
+                        role: "Software Infrastructure Developer",
+                        tools: ["C++", "Python", "GitLab"],
+                        info: [
+                            "Implemented integration tests in CI pipeline completing missions in our simulation.",
+                            "Improved our open-source simulation's vehicle dynamics providing vehicle model interface.",
+                        ],
+                        startDate: "Oct 2019",
+                        endDate: "Jul 2020",
+                    },
+                ]}
+            />
+        </div>
+        <div>
+            <h2>Education</h2>
+            <h3>The University of Edinburgh</h3>
+            <RolesTable
+                roles={[
+                    {
+                        role: "BSc Computer Science",
+                        tools: ["Haskell", "SQLite"],
+                        info: [
+                            "Honours Project: Native support for bag operations in SQLite.",
+                            "Won first prize at Quoridor AI Master for an AI that plays the board game Quoridor.",
+                            "Captained the Informatics Football Club, managed tactics, and liaised with the school on funding.",
+                        ],
+                        startDate: "Sep 2019",
+                        endDate: "Jun 2024",
+                    },
+                ]}
+            />
+            <h3>International School Rijnlands Lyceum Oegstgeest</h3>
+            <RolesTable
+                roles={[
+                    {
+                        role: "IB Bilingual Diploma (38/45 points)",
+                        tools: ["Python", "Swift"],
+                        startDate: "Apr 2018",
+                        endDate: "May 2019",
+                    },
+                ]}
+            />
+            <p>
+                Extended Essay DP Title: Use of the Fourier transform in speech recognition.
+                <br />
+                <span class="pl-1 pr-1">-</span>
+                Developed system achieving a median accuracy in recognizing phonemes of 91.4%.
+            </p>
+            <p>Personal Project MYP: Developed and published iOS game UFO-Nick.</p>
+        </div>
+    </Prose>
+
+    <div class="print:hidden">
+        <StatusLine mode="visual" section="CV" sectionIcon={GraduationCap} />
+    </div>
+</Layout>
+
+<script>
+    document.addEventListener("click", (event) => {
+        if (event.target instanceof Element && event.target.closest("#download-cv")) {
+            window.print();
+        }
+    });
+</script>
+
+<style is:global>
+    @page cv-a4 {
+        size: A4 portrait;
+        margin: 10mm;
+    }
+
+    @media print {
+        body:has(#one-page-cv) {
+            page: cv-a4;
+            display: block;
+            min-height: 0;
+            background: white;
+            color: black;
+        }
+
+        body:has(#one-page-cv) > :not(main),
+        main:has(> #one-page-cv) > :not(#one-page-cv) {
+            display: none !important;
+        }
+
+        main:has(> #one-page-cv) {
+            display: block;
+        }
+
+        #one-page-cv {
+            max-width: none;
+            padding: 0;
+            font-size: 10pt !important;
+            line-height: 1.2 !important;
+        }
+
+        #one-page-cv :is(h1, h2, h3, h4) {
+            break-after: avoid;
+            line-height: 1.2;
+        }
+
+        #one-page-cv :is(h1, h2, h3, h4)::before {
+            content: none;
+        }
+
+        #one-page-cv h1 { font-size: 22pt; }
+        #one-page-cv h2 { font-size: 13pt; margin-block: 6pt 2pt; }
+        #one-page-cv h3 { font-size: 11pt; margin-block: 4pt 2pt; }
+        #one-page-cv p { margin-block: 2pt; }
+        #one-page-cv :is(address, span) { line-height: inherit; }
+    }
+</style>
