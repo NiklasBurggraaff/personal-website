@@ -1,0 +1,15 @@
+---
+title: "Solar System"
+description: "A Unity experiment in making the Sun and Earth orbit under simulated gravity."
+year: 2020
+category: "Games & simulations"
+technologies: ["Unity", "C#"]
+---
+
+import SolarSystemDemo from "../../components/SolarSystemDemo.astro";
+
+<SolarSystemDemo />
+
+I built a small Sun–Earth scene in Unity after seeing a Sebastian Lague video, likely [Coding Adventure: Solar System](https://www.youtube.com/watch?v=7axImc1sxa0). Both bodies started with an initial velocity. On each physics update they pulled on each other. Doubling the distance reduced the force to a quarter. I also added a camera that could orbit the scene.
+
+The browser demo takes a top-down view of the same two-body problem. At 1× circular speed, the planet follows a near circle. Try a little less to see it come closer to the Sun, or try 1.50× to see it leave. The dashed circle shows the path at circular speed.
