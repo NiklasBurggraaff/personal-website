@@ -1,0 +1,193 @@
+<boids-demo class="not-prose block">
+    <p id="boids-instructions" class="mb-3">
+        Start the flock, then turn down alignment to see what changes when neighbours pay less
+        attention to each other’s direction.
+    </p>
+    <canvas
+        width="500"
+        height="500"
+        role="img"
+        aria-label="Flocking simulation"
+        aria-describedby="boids-instructions"
+        class="aspect-square w-full max-w-lg rounded-lg border border-lighter bg-slate-950"
+    >
+        The simulation draws 50 boids responding to their neighbours.
+    </canvas>
+    <div class="mt-3 flex flex-wrap items-center gap-3">
+        <button type="button" class="rounded border border-lighter px-3 py-1" data-play disabled>
+            Play
+        </button>
+        <button type="button" class="rounded border border-lighter px-3 py-1" data-reset disabled>
+            Reset
+        </button>
+        <label class="flex items-center gap-2">
+            Alignment
+            <input
+                type="range"
+                min="0"
+                max="150"
+                step="5"
+                value="150"
+                class="w-24"
+                data-alignment
+                disabled
+            />
+        </label>
+    </div>
+    <noscript><p>Enable JavaScript to run the flocking simulation.</p></noscript>
+</boids-demo>
+
+<script>
+    type Boid = { x: number; y: number; vx: number; vy: number };
+
+    const worldSize = 500;
+    const border = 50;
+    const timeStep = 1 / 60;
+    const mass = Math.PI * 10 ** 2;
+
+    function makeFlock(): Boid[] {
+        return Array.from({ length: 50 }, () => ({
+            x: Math.random() * worldSize,
+            y: Math.random() * worldSize,
+            vx: Math.random() * 2 - 1,
+            vy: Math.random() * 2 - 1,
+        }));
+    }
+
+    function step(flock: Boid[], alignment: number) {
+        // Use the original sketch’s neighbourhoods and force multipliers.
+        for (const boid of flock) {
+            let neighbours = 0;
+            let offsetX = 0;
+            let offsetY = 0;
+            let velocityX = 0;
+            let velocityY = 0;
+            let forceX = 0;
+            let forceY = 0;
+
+            for (const other of flock) {
+                if (other === boid) continue;
+                const dx = other.x - boid.x;
+                const dy = other.y - boid.y;
+                const distanceSquared = dx ** 2 + dy ** 2;
+                if (distanceSquared > 50 ** 2) continue;
+
+                neighbours++;
+                offsetX += dx;
+                offsetY += dy;
+                velocityX += other.vx;
+                velocityY += other.vy;
+                if (distanceSquared <= 20 ** 2) {
+                    forceX -= dx * 1000;
+                    forceY -= dy * 1000;
+                }
+            }
+
+            if (neighbours > 0) {
+                forceX += (offsetX / neighbours) * 10 + (velocityX / neighbours - boid.vx) * alignment;
+                forceY += (offsetY / neighbours) * 10 + (velocityY / neighbours - boid.vy) * alignment;
+            } else {
+                const angle = Math.random() * 2 * Math.PI;
+                forceX += Math.cos(angle) * 1000;
+                forceY += Math.sin(angle) * 1000;
+            }
+
+            if (boid.x < border) forceX += 10000;
+            if (boid.x > worldSize - border) forceX -= 10000;
+            if (boid.y < border) forceY += 10000;
+            if (boid.y > worldSize - border) forceY -= 10000;
+
+            boid.vx += (forceX / mass) * timeStep;
+            boid.vy += (forceY / mass) * timeStep;
+        }
+
+        for (const boid of flock) {
+            boid.x += boid.vx * timeStep;
+            boid.y += boid.vy * timeStep;
+        }
+    }
+
+    class BoidsDemo extends HTMLElement {
+        #frame: number | undefined;
+        #listeners: AbortController | undefined;
+
+        connectedCallback() {
+            const context = this.querySelector("canvas")?.getContext("2d");
+            const play = this.querySelector<HTMLButtonElement>("[data-play]");
+            const reset = this.querySelector<HTMLButtonElement>("[data-reset]");
+            const alignment = this.querySelector<HTMLInputElement>("[data-alignment]");
+            if (!context || !play || !reset || !alignment) return;
+
+            this.#listeners = new AbortController();
+            const { signal } = this.#listeners;
+            play.disabled = reset.disabled = alignment.disabled = false;
+
+            let flock = makeFlock();
+            let previousTime: number | undefined;
+            let elapsed = 0;
+
+            const draw = () => {
+                context.clearRect(0, 0, worldSize, worldSize);
+                context.fillStyle = "#93e7ce";
+                for (const boid of flock) {
+                    const heading = Math.atan2(boid.vy, boid.vx);
+                    context.save();
+                    context.translate(boid.x, boid.y);
+                    context.rotate(heading);
+                    context.beginPath();
+                    context.moveTo(8, 0);
+                    context.lineTo(-5, 4);
+                    context.lineTo(-3, 0);
+                    context.lineTo(-5, -4);
+                    context.closePath();
+                    context.fill();
+                    context.restore();
+                }
+            };
+
+            const animate = (time: number) => {
+                elapsed += Math.min((time - (previousTime ?? time)) / 1000, 0.1);
+                previousTime = time;
+                while (elapsed >= timeStep) {
+                    step(flock, alignment.valueAsNumber);
+                    elapsed -= timeStep;
+                }
+                draw();
+                this.#frame = requestAnimationFrame(animate);
+            };
+
+            play.textContent = "Play";
+            play.addEventListener("click", () => {
+                if (this.#frame === undefined) {
+                    previousTime = undefined;
+                    this.#frame = requestAnimationFrame(animate);
+                    play.textContent = "Pause";
+                } else {
+                    this.#stop();
+                    play.textContent = "Play";
+                }
+            }, { signal });
+
+            reset.addEventListener("click", () => {
+                flock = makeFlock();
+                alignment.value = alignment.defaultValue;
+                elapsed = 0;
+                draw();
+            }, { signal });
+
+            draw();
+        }
+
+        disconnectedCallback() {
+            this.#stop();
+            this.#listeners?.abort();
+        }
+
+        #stop() {
+            if (this.#frame !== undefined) cancelAnimationFrame(this.#frame);
+            this.#frame = undefined;
+        }
+    }
+
+    customElements.define("boids-demo", BoidsDemo);
+</script>
