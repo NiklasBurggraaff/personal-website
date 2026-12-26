@@ -1,13 +1,9 @@
 ---
 title: "ForwardLinks"
-description: "A Safari Web Extension prototype with iOS and macOS host apps."
+description: "A Safari shortcut for jumping straight to frequently used sites."
 year: 2022
 category: "Developer tools"
 technologies: ["Swift", "JavaScript", "Safari Web Extensions"]
 ---
 
-The prototype includes an extension popup and scripts that run in Safari.
-
-## Technical details
-
-Shared Swift and JavaScript code is paired with platform-specific Xcode targets.
+I tried another extension and still wanted a quicker way to jump to the sites I visited most. With ForwardLinks in Safari, I could type `f/gl` in the address bar to open GitLab. The extension recognised the shortcut on the search results page and forwarded me to the site. It worked well for me at the time, though I’ve since stopped using it.
