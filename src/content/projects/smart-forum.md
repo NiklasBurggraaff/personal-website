@@ -7,14 +7,12 @@ technologies: [Next.js, TypeScript, tRPC, Prisma, Material UI]
 repository: https://gitlab.com/hack-the-burgh/smart-forum
 ---
 
-Select a floor and room. The dashboard shows occupancy, current and target temperature, air quality, and the state of heating, windows and lighting. A history timeline shows how conditions changed during the simulation.
+Select a floor and a room to see its occupancy, temperature, air quality and which lights, windows or radiators are on or open. A history timeline shows how conditions changed during the simulation.
 
-## Technical details
+We built Smart Forum at Hack the Burgh in March 2023. We started with a familiar sight in Edinburgh’s Appleton Tower: an open window while the radiator was still running. We used a simulation of the university’s Informatics Forum to show what it might look like to monitor and control rooms from one dashboard. The project won Most Creative Use of Twilio. [Hackathon submission](https://devpost.com/software/smartforum).
 
-We built Smart Forum at Hack the Burgh in March 2023. The dashboard and [building simulator](https://gitlab.com/hack-the-burgh/smartforum-sim) live in separate repositories. I worked on the dashboard and room endpoints, including automatic refresh, timestamps, and status indicators on the floor map. The web app uses tRPC queries for room state and Prisma for persistence.
+## Building the floor map
 
-### Connecting the simulator to the dashboard
+I worked mostly on the front end. I hadn’t done much 3D work before, and the interactive floor map was the part I most enjoyed figuring out. I worked on the colours and indicators that show a room’s state, as well as the room panel that refreshes every second and puts current readings next to targets and controls. I was still working through 3D issues at the end, and the map didn’t behave quite the way I wanted during the live demo.
 
-The Python simulator and web app were developed as separate parts of the hackathon project. The simulator models rooms and floors. The dashboard exposes room data through tRPC, refreshes the selected room every second, and uses the floor map to show room status spatially. The room view puts the current reading alongside the target and the relevant controls, so a visitor can follow what changes during the simulation.
-
-My contributions included room API fixes, refresh behavior, map colors and lighting indicators. The prototype was built around simulated building data.
+The [building simulator](https://gitlab.com/hack-the-burgh/smartforum-sim) models the rooms and floors separately from the dashboard. The web app fetches room data through tRPC and uses Prisma for persistence.
