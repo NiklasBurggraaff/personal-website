@@ -1,0 +1,133 @@
+<pendulum-demo class="not-prose block">
+    <p class="mb-3" id="pendulum-instructions">Choose a release angle and play the sketch.</p>
+    <canvas
+        width="480"
+        height="330"
+        class="aspect-[16/11] w-full max-w-lg rounded-lg border border-lighter bg-slate-950"
+        role="img"
+        aria-label="A pendulum bob swinging from a fixed pivot"
+        aria-describedby="pendulum-instructions"
+    >
+        The sketch shows how a pendulum swings from different release angles.
+    </canvas>
+    <div class="mt-3 flex flex-wrap items-center gap-3">
+        <button type="button" class="rounded border border-lighter px-3 py-1" data-play disabled>Play</button>
+        <button type="button" class="rounded border border-lighter px-3 py-1" data-reset disabled>Reset</button>
+        <label class="inline-flex items-center gap-2">
+            Release angle
+            <input type="range" min="0" max="90" step="5" value="90" class="w-24" data-angle disabled />
+            <span class="w-9 text-right font-mono tabular-nums" data-angle-value>90°</span>
+        </label>
+    </div>
+    <noscript><p>Enable JavaScript to run the pendulum.</p></noscript>
+</pendulum-demo>
+
+<script>
+    const length = 250;
+    const timeStep = 0.01;
+    const gravity = 10;
+    const playbackSpeed = 5;
+
+    class PendulumDemo extends HTMLElement {
+        #frame: number | undefined;
+        #listeners: AbortController | undefined;
+
+        connectedCallback() {
+            const context = this.querySelector("canvas")?.getContext("2d");
+            const play = this.querySelector<HTMLButtonElement>("[data-play]");
+            const reset = this.querySelector<HTMLButtonElement>("[data-reset]");
+            const angle = this.querySelector<HTMLInputElement>("[data-angle]");
+            const angleValue = this.querySelector("[data-angle-value]");
+            if (!context || !play || !reset || !angle || !angleValue) return;
+
+            this.#listeners = new AbortController();
+            const { signal } = this.#listeners;
+            play.disabled = reset.disabled = angle.disabled = false;
+            let x = 0;
+            let y = 0;
+            let previousX = 0;
+            let previousY = 0;
+            let previousTime: number | undefined;
+            let elapsed = 0;
+
+            const draw = () => {
+                context.clearRect(0, 0, 480, 330);
+                const pivotX = 240;
+                const pivotY = 60;
+                const bobX = pivotX + x * 0.78;
+                const bobY = pivotY + y * 0.78;
+
+                context.beginPath();
+                context.moveTo(pivotX, pivotY);
+                context.lineTo(bobX, bobY);
+                context.strokeStyle = "#cbd5e1";
+                context.lineWidth = 2;
+                context.stroke();
+
+                context.beginPath();
+                context.arc(pivotX, pivotY, 5, 0, 2 * Math.PI);
+                context.fillStyle = "#cbd5e1";
+                context.fill();
+
+                context.beginPath();
+                context.arc(bobX, bobY, 12, 0, 2 * Math.PI);
+                context.fillStyle = "#93e7ce";
+                context.fill();
+            };
+
+            const release = () => {
+                this.#stop();
+                play.textContent = "Play";
+                const radians = angle.valueAsNumber * Math.PI / 180;
+                previousX = x = length * Math.sin(radians);
+                previousY = y = length * Math.cos(radians);
+                elapsed = 0;
+                angleValue.textContent = `${angle.value}°`;
+                draw();
+            };
+
+            const animate = (time: number) => {
+                elapsed += Math.min((time - (previousTime ?? time)) / 1000, 0.05) * playbackSpeed;
+                previousTime = time;
+                while (elapsed >= timeStep) {
+                    const nextX = 2 * x - previousX;
+                    const nextY = 2 * y - previousY + gravity * timeStep ** 2;
+                    previousX = x;
+                    previousY = y;
+                    const scale = length / Math.hypot(nextX, nextY);
+                    x = nextX * scale;
+                    y = nextY * scale;
+                    elapsed -= timeStep;
+                }
+                draw();
+                this.#frame = requestAnimationFrame(animate);
+            };
+
+            play.addEventListener("click", () => {
+                if (this.#frame === undefined) {
+                    previousTime = undefined;
+                    this.#frame = requestAnimationFrame(animate);
+                    play.textContent = "Pause";
+                } else {
+                    this.#stop();
+                    play.textContent = "Play";
+                }
+            }, { signal });
+            angle.addEventListener("input", release, { signal });
+            reset.addEventListener("click", release, { signal });
+            release();
+        }
+
+        disconnectedCallback() {
+            this.#stop();
+            this.#listeners?.abort();
+        }
+
+        #stop() {
+            if (this.#frame !== undefined) cancelAnimationFrame(this.#frame);
+            this.#frame = undefined;
+        }
+    }
+
+    customElements.define("pendulum-demo", PendulumDemo);
+</script>
