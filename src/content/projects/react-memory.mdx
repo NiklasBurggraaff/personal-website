@@ -1,0 +1,27 @@
+---
+title: "Memory in React and Solid"
+description: "I built the same card-matching game twice to get hands-on practice with React and Solid."
+year: 2022
+endYear: 2023
+category: "Games & simulations"
+technologies: ["React", "Solid", "SolidStart", "TypeScript"]
+---
+
+import { Image } from "astro:assets";
+import reactGame from "./react-memory/react.png";
+import solidGame from "./react-memory/solid.png";
+
+I wanted to build something in both React and Solid, so I picked a small game with clear state changes. Flip two cards, leave a match face up, or turn a mismatch back over after a short delay.
+
+I made the React version first, using state and effects to track the selection, matched cards, and the delay before a mismatch flips back. I then built a Solid version using signals to track the board, attempts, and elapsed time. Keeping the game familiar meant I could spend my time getting used to each framework.
+
+<div class="grid gap-4 sm:grid-cols-2">
+    <figure>
+        <Image src={reactGame} alt="The original React game with a dog card turned face up." />
+        <figcaption>React version after a card is turned over.</figcaption>
+    </figure>
+    <figure>
+        <Image src={solidGame} alt="The original Solid game with eight face-down cards and a Start Game button." />
+        <figcaption>Solid version before starting a round.</figcaption>
+    </figure>
+</div>
