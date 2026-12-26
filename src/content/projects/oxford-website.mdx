@@ -1,0 +1,24 @@
+---
+title: "Oxford Summer Courses website"
+description: "I turned my school summer-course notes into a website with logic gates you could try for yourself."
+year: 2018
+category: "Web apps"
+technologies: ["PHP", "JavaScript", "CSS"]
+repository: "https://gitlab.com/NiklasBurggraaff/oxford-website"
+---
+
+import LogicGatesDemo from "../../components/LogicGatesDemo.astro";
+
+<LogicGatesDemo />
+
+## From lessons to a website
+
+I made this site at the end of [Oxford Summer Courses](https://oxfordsummercourses.com/) while I was still in school. It collected some of my lesson notes, including how computers send data in one or both directions and how different network layouts connect devices.
+
+On the logic gates page, you could click each input and immediately see the output change. Try setting just one input to 1 above, then switch from AND to OR. The same inputs produce a different answer. The demo recreates the five gates from the site: AND, OR, NOT, NAND and NOR.
+
+## Building it
+
+I used PHP includes for the shared menu and page setup, with a separate JavaScript file for each gate. The original homepage notes that I ran out of time to fill in every section. Logic gates and networking had content, while some topics, such as binary search, remained placeholders.
+
+The site's own references are dated August 2018. The [GitLab repository](https://gitlab.com/NiklasBurggraaff/oxford-website) was created in 2020.
