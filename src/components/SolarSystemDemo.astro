@@ -1,0 +1,175 @@
+<solar-system-demo class="not-prose block">
+    <p id="orbit-instructions" class="mb-3">
+        Press Play to follow the orbit. Change the launch speed to try a different path.
+    </p>
+    <canvas
+        width="640"
+        height="410"
+        role="img"
+        aria-label="The Sun and Earth moving under gravity"
+        aria-describedby="orbit-instructions"
+        class="aspect-[64/41] w-full max-w-2xl rounded-lg border border-lighter bg-slate-950"
+    >
+        An orange Sun and a blue Earth orbit their shared centre of mass.
+    </canvas>
+    <div class="mt-3 flex flex-wrap items-center gap-3">
+        <button type="button" class="rounded border border-lighter px-3 py-1" data-play disabled>Play</button>
+        <button type="button" class="rounded border border-lighter px-3 py-1" data-reset disabled>Reset</button>
+        <label class="flex flex-wrap items-center gap-2">
+            Launch speed
+            <input type="range" min="0.35" max="1.65" step="0.01" value="1" class="w-24" data-speed disabled />
+            <span class="font-mono tabular-nums" data-speed-value>1.00× circular speed</span>
+        </label>
+    </div>
+    <p class="mt-2" data-status role="status"></p>
+    <noscript><p>Enable JavaScript to run the simulation.</p></noscript>
+</solar-system-demo>
+
+<script>
+    const timeStep = 1 / 240;
+    const earthMassFraction = 1 / 11;
+    const sunMassFraction = 1 - earthMassFraction;
+    const trailLimit = 480;
+    type Point = { x: number; y: number };
+
+    class SolarSystemDemo extends HTMLElement {
+        #frame: number | undefined;
+        #listeners: AbortController | undefined;
+
+        connectedCallback() {
+            const context = this.querySelector("canvas")?.getContext("2d");
+            const play = this.querySelector<HTMLButtonElement>("[data-play]");
+            const reset = this.querySelector<HTMLButtonElement>("[data-reset]");
+            const speed = this.querySelector<HTMLInputElement>("[data-speed]");
+            const speedValue = this.querySelector("[data-speed-value]");
+            const status = this.querySelector("[data-status]");
+            if (!context || !play || !reset || !speed || !speedValue || !status) return;
+
+            this.#listeners = new AbortController();
+            const { signal } = this.#listeners;
+            play.disabled = reset.disabled = speed.disabled = false;
+
+            let x = 1;
+            let y = 0;
+            let vx = 0;
+            let vy = 1;
+            let elapsed = 0;
+            let previousTime: number | undefined;
+            const trail: Point[] = [];
+
+            const draw = () => {
+                const { width, height } = context.canvas;
+                context.clearRect(0, 0, width, height);
+                const scale = height / (2 * Math.max(1.45, Math.hypot(x, y) * 1.12));
+                const px = (coordinate: number) => width / 2 + scale * coordinate;
+                const py = (coordinate: number) => height / 2 - scale * coordinate;
+
+                context.beginPath();
+                context.setLineDash([5, 7]);
+                context.strokeStyle = "#56657d";
+                context.lineWidth = 1;
+                context.arc(px(0), py(0), sunMassFraction * scale, 0, 2 * Math.PI);
+                context.stroke();
+                context.setLineDash([]);
+
+                context.beginPath();
+                context.strokeStyle = "#70b6fe";
+                context.lineWidth = 2;
+                trail.forEach((point, index) => {
+                    const trailX = px(point.x * sunMassFraction);
+                    const trailY = py(point.y * sunMassFraction);
+                    if (index === 0) context.moveTo(trailX, trailY);
+                    else context.lineTo(trailX, trailY);
+                });
+                context.stroke();
+
+                context.beginPath();
+                context.arc(px(-x * earthMassFraction), py(-y * earthMassFraction), 16, 0, 2 * Math.PI);
+                context.fillStyle = "#ffc777";
+                context.fill();
+                context.beginPath();
+                context.arc(px(x * sunMassFraction), py(y * sunMassFraction), 8, 0, 2 * Math.PI);
+                context.fillStyle = "#8bc9ff";
+                context.fill();
+            };
+
+            const restore = () => {
+                this.#stop();
+                x = 1;
+                y = vx = elapsed = 0;
+                vy = speed.valueAsNumber;
+                trail.length = 0;
+                trail.push({ x, y });
+                play.disabled = false;
+                play.textContent = "Play";
+                status.textContent = "";
+                speedValue.textContent = `${vy.toFixed(2)}× circular speed`;
+                draw();
+            };
+
+            const animate = (time: number) => {
+                elapsed += Math.min((time - (previousTime ?? time)) / 1000, 0.05) * 1.25;
+                previousTime = time;
+                let endMessage = "";
+                while (elapsed >= timeStep) {
+                    // In normalized units, the relative acceleration is -r / |r|³.
+                    // Half-kicks around the position update keep circular orbits stable.
+                    const halfKick = -timeStep / (2 * Math.hypot(x, y) ** 3);
+                    vx += x * halfKick;
+                    vy += y * halfKick;
+                    x += vx * timeStep;
+                    y += vy * timeStep;
+                    const distance = Math.hypot(x, y);
+                    if (distance < 0.16 || distance > 4) {
+                        endMessage = distance < 0.16
+                            ? "Earth reached the Sun. Reset or choose another speed to try again."
+                            : "Earth left the viewing range. Reset or choose another speed to try again.";
+                        break;
+                    }
+                    const nextHalfKick = -timeStep / (2 * distance ** 3);
+                    vx += x * nextHalfKick;
+                    vy += y * nextHalfKick;
+                    elapsed -= timeStep;
+                }
+                trail.push({ x, y });
+                if (trail.length > trailLimit) trail.shift();
+                draw();
+
+                if (endMessage) {
+                    this.#frame = undefined;
+                    play.textContent = "Play";
+                    play.disabled = true;
+                    status.textContent = endMessage;
+                    return;
+                }
+                this.#frame = requestAnimationFrame(animate);
+            };
+
+            play.addEventListener("click", () => {
+                if (this.#frame === undefined) {
+                    previousTime = undefined;
+                    this.#frame = requestAnimationFrame(animate);
+                    play.textContent = "Pause";
+                } else {
+                    this.#stop();
+                    play.textContent = "Play";
+                }
+            }, { signal });
+            reset.addEventListener("click", restore, { signal });
+            speed.addEventListener("input", restore, { signal });
+            restore();
+        }
+
+        disconnectedCallback() {
+            this.#stop();
+            this.#listeners?.abort();
+        }
+
+        #stop() {
+            if (this.#frame !== undefined) cancelAnimationFrame(this.#frame);
+            this.#frame = undefined;
+        }
+    }
+
+    customElements.define("solar-system-demo", SolarSystemDemo);
+</script>
