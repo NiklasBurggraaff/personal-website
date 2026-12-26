@@ -6,6 +6,8 @@ category: Data & research
 technologies: [Python, NumPy, Matplotlib]
 ---
 
+I was into chess at the time and wondered what would happen if I used Elo to rate Formula 1 drivers. In the runs I tried back then, Lewis Hamilton always ended up first. I’d be curious to see where he lands if I run it again with the races since 2021.
+
 This sample runs the original rating model over six fictional races with eight evenly rated drivers. Drivers A, B and C trade wins. The other drivers are shown in gray. Each driver starts at 1,500, then gains or loses rating as their finishing share differs from the expected share.
 
 ![Line chart showing three highlighted drivers gaining rating over six synthetic races, starting level at 1500](./formula-1-elo/synthetic-races.png)
