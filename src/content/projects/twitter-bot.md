@@ -1,13 +1,9 @@
 ---
 title: "Twitter bot experiment"
-description: "A small Node.js experiment in automating posts."
+description: "A Node.js experiment that replied to weather requests on Twitter."
 year: 2020
 category: "Developer tools"
 technologies: ["Node.js", "JavaScript"]
 ---
 
-The project pairs a local text file with a script that prepares posts.
-
-## Technical details
-
-The runtime script and service configuration are separated.
+I wanted a simple way to try the Twitter API. The idea was to listen for `#whatistheweatherlike`, look up the weather with OpenWeather, and reply with the conditions and temperature. I doubt the original integration still runs.
