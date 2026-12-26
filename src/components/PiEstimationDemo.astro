@@ -1,0 +1,241 @@
+<pi-estimation-demo class="not-prose block">
+    <div class="mb-4 flex flex-wrap items-center gap-2">
+        <button type="button" class="rounded border border-lighter px-3 py-1" data-run disabled>Run</button>
+        <button type="button" class="rounded border border-lighter px-3 py-1" data-step disabled>One round</button>
+        <button type="button" class="rounded border border-lighter px-3 py-1" data-reset disabled>Reset</button>
+        <span class="ml-2">Round <span class="font-mono tabular-nums" data-round>0</span></span>
+    </div>
+    <div class="grid gap-4 sm:grid-cols-2">
+        <figure>
+            <figcaption class="mb-2">
+                <strong class="text-teal-700 dark:text-teal-300">Circle sampling</strong>
+                <p class="font-mono tabular-nums" data-circle-value>—</p>
+            </figcaption>
+            <canvas
+                data-circle
+                width="320"
+                height="320"
+                role="img"
+                aria-label="A sample of the points from the latest round, inside or outside a circle"
+                class="aspect-square w-full rounded-lg border border-lighter bg-white"
+            ></canvas>
+        </figure>
+        <figure>
+            <figcaption class="mb-2">
+                <strong class="text-violet-700 dark:text-violet-300">Random walk</strong>
+                <p class="font-mono tabular-nums" data-walk-value>—</p>
+            </figcaption>
+            <canvas
+                data-walk
+                width="320"
+                height="320"
+                role="img"
+                aria-label="Histogram of walker positions relative to zero"
+                class="aspect-square w-full rounded-lg border border-lighter bg-white"
+            ></canvas>
+        </figure>
+    </div>
+    <figure class="mt-4">
+        <figcaption class="mb-2">
+            Estimates by round compared to π ≈ 3.141593. The chart shows the most recent 100 rounds.
+        </figcaption>
+        <canvas
+            data-chart
+            width="640"
+            height="260"
+            role="img"
+            aria-label="Line chart of both estimates against a horizontal reference line at pi"
+            class="w-full rounded-lg border border-lighter bg-white"
+        ></canvas>
+    </figure>
+    <noscript><p>Enable JavaScript to run the sketches.</p></noscript>
+</pi-estimation-demo>
+
+<script>
+    const batchSize = 10_000;
+    const chartLimit = 100;
+    const circleColor = "#0f766e";
+    const walkColor = "#6d28d9";
+    type Estimate = { circle: number; walk: number };
+
+    class PiEstimationDemo extends HTMLElement {
+        #interval: number | undefined;
+        #listeners: AbortController | undefined;
+
+        connectedCallback() {
+            const circle = this.querySelector<HTMLCanvasElement>("[data-circle]")?.getContext("2d");
+            const walk = this.querySelector<HTMLCanvasElement>("[data-walk]")?.getContext("2d");
+            const chart = this.querySelector<HTMLCanvasElement>("[data-chart]")?.getContext("2d");
+            const run = this.querySelector<HTMLButtonElement>("[data-run]");
+            const step = this.querySelector<HTMLButtonElement>("[data-step]");
+            const reset = this.querySelector<HTMLButtonElement>("[data-reset]");
+            const round = this.querySelector("[data-round]");
+            const circleValue = this.querySelector("[data-circle-value]");
+            const walkValue = this.querySelector("[data-walk-value]");
+            if (!circle || !walk || !chart || !run || !step || !reset || !round || !circleValue || !walkValue) return;
+
+            this.#listeners = new AbortController();
+            const { signal } = this.#listeners;
+            run.disabled = step.disabled = reset.disabled = false;
+            run.textContent = "Run";
+
+            let rounds = 0;
+            let insideCount = 0;
+            const walkers = new Int32Array(batchSize);
+            const history: Estimate[] = [];
+
+            const advance = () => {
+                rounds++;
+                drawCircle(circle);
+                for (let index = 0; index < batchSize; index++) {
+                    const x = Math.random();
+                    const y = Math.random();
+                    const inside = (x - 0.5) ** 2 + (y - 0.5) ** 2 <= 0.25;
+                    if (inside) insideCount++;
+                    if (index < 750) {
+                        circle.fillStyle = inside ? circleColor : "#be123c";
+                        circle.fillRect(x * 320, y * 320, 2, 2);
+                    }
+                }
+
+                const positions = new Map<number, number>();
+                let totalDistance = 0;
+                for (let index = 0; index < walkers.length; index++) {
+                    const position = walkers[index] + (Math.random() < 0.5 ? -1 : 1);
+                    walkers[index] = position;
+                    totalDistance += Math.abs(position);
+                    positions.set(position, (positions.get(position) ?? 0) + 1);
+                }
+                drawWalk(walk, positions);
+
+                const estimate = {
+                    circle: (4 * insideCount) / (rounds * batchSize),
+                    walk: (2 * rounds) / (totalDistance / batchSize) ** 2,
+                };
+                history.push(estimate);
+                if (history.length > chartLimit) history.shift();
+                drawChart(chart, history, rounds);
+                round.textContent = String(rounds);
+                circleValue.textContent = formatEstimate(estimate.circle);
+                walkValue.textContent = formatEstimate(estimate.walk);
+            };
+
+            run.addEventListener("click", () => {
+                if (this.#interval === undefined) {
+                    advance();
+                    this.#interval = window.setInterval(advance, 140);
+                    run.textContent = "Pause";
+                    step.disabled = true;
+                } else {
+                    this.#stop();
+                    run.textContent = "Run";
+                    step.disabled = false;
+                }
+            }, { signal });
+            step.addEventListener("click", advance, { signal });
+
+            const startOver = () => {
+                this.#stop();
+                run.textContent = "Run";
+                step.disabled = false;
+                rounds = insideCount = 0;
+                walkers.fill(0);
+                history.length = 0;
+                round.textContent = "0";
+                circleValue.textContent = walkValue.textContent = "—";
+                drawCircle(circle);
+                drawWalk(walk, new Map([[0, batchSize]]));
+                drawChart(chart, history, rounds);
+            };
+            reset.addEventListener("click", startOver, { signal });
+            startOver();
+        }
+
+        disconnectedCallback() {
+            this.#stop();
+            this.#listeners?.abort();
+        }
+
+        #stop() {
+            if (this.#interval !== undefined) window.clearInterval(this.#interval);
+            this.#interval = undefined;
+        }
+    }
+
+    function formatEstimate(value: number) {
+        return `${value.toFixed(6)} · error ${Math.abs(value - Math.PI).toFixed(6)}`;
+    }
+
+    function drawCircle(context: CanvasRenderingContext2D) {
+        context.clearRect(0, 0, 320, 320);
+        context.strokeStyle = "#334155";
+        context.lineWidth = 1;
+        context.beginPath();
+        context.arc(160, 160, 158, 0, Math.PI * 2);
+        context.stroke();
+    }
+
+    function drawWalk(context: CanvasRenderingContext2D, positions: Map<number, number>) {
+        context.clearRect(0, 0, 320, 320);
+        const extent = Math.max(5, ...Array.from(positions.keys(), Math.abs));
+        const maxCount = Math.max(...positions.values());
+        const barWidth = 300 / (2 * extent + 1);
+        context.fillStyle = walkColor;
+        for (const [position, count] of positions) {
+            const height = (count / maxCount) * 270;
+            context.fillRect(10 + (position + extent) * barWidth, 290 - height, barWidth, height);
+        }
+        context.fillStyle = "#334155";
+        context.font = "14px sans-serif";
+        context.textAlign = "center";
+        context.fillText("0", 160, 309);
+    }
+
+    function drawChart(context: CanvasRenderingContext2D, history: Estimate[], rounds: number) {
+        context.clearRect(0, 0, 640, 260);
+        const xStart = 62;
+        const xEnd = 618;
+        const values = history.flatMap(({ circle, walk }) => [circle, walk]);
+        const min = Math.min(Math.PI - 0.02, ...values) - 0.02;
+        const max = Math.max(Math.PI + 0.02, ...values) + 0.02;
+        const y = (value: number) => 20 + ((max - value) / (max - min)) * 205;
+        context.font = "14px sans-serif";
+
+        for (const value of [max, Math.PI, min]) {
+            const lineY = y(value);
+            context.fillStyle = "#334155";
+            context.fillText(value === Math.PI ? "π" : value.toFixed(2), 14, lineY + 4);
+            context.strokeStyle = value === Math.PI ? "#64748b" : "#e2e8f0";
+            context.setLineDash(value === Math.PI ? [5, 5] : []);
+            context.beginPath();
+            context.moveTo(xStart, lineY);
+            context.lineTo(xEnd, lineY);
+            context.stroke();
+        }
+        context.setLineDash([]);
+
+        let label = "Round";
+        if (rounds > 0) {
+            const firstRound = rounds - history.length + 1;
+            label = history.length === 1 ? `Round ${rounds}` : `Rounds ${firstRound}–${rounds}`;
+        }
+        context.fillText(label, xStart, 246);
+
+        for (const [key, color] of [["circle", circleColor], ["walk", walkColor]] as const) {
+            context.beginPath();
+            context.strokeStyle = context.fillStyle = color;
+            history.forEach((estimate, index) => {
+                const x = xStart + (index / Math.max(1, history.length - 1)) * (xEnd - xStart);
+                const lineY = y(estimate[key]);
+                if (index === 0) context.moveTo(x, lineY);
+                else context.lineTo(x, lineY);
+            });
+            context.stroke();
+            if (history.length === 1) {
+                context.fillRect(xStart - 2, y(history[0][key]) - 2, 4, 4);
+            }
+        }
+    }
+
+    customElements.define("pi-estimation-demo", PiEstimationDemo);
+</script>
