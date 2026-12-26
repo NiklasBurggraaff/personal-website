@@ -1,0 +1,180 @@
+<terrain-demo class="not-prose block">
+    <p id="terrain-instructions" class="mb-3">
+        Rotate the island, raise the water to flood the valleys, or generate a new landscape.
+    </p>
+    <canvas
+        role="img"
+        aria-label="A procedurally generated island surrounded by water"
+        aria-describedby="terrain-instructions"
+        class="aspect-[16/10] w-full rounded-lg border border-lighter bg-sky-100"
+    ></canvas>
+    <p class="mt-2" data-unavailable hidden>This browser couldn’t start the 3D preview.</p>
+    <div class="mt-3 flex flex-wrap items-center gap-x-5 gap-y-3">
+        <button type="button" class="rounded border border-lighter px-3 py-1" data-generate disabled>
+            New terrain
+        </button>
+        <label class="inline-flex items-center gap-2">
+            Rotate
+            <input type="range" min="-180" max="180" value="38" class="w-24" data-rotation disabled />
+        </label>
+        <label class="inline-flex items-center gap-2">
+            Water level
+            <input type="range" min="-8" max="27" value="2" class="w-24" data-water disabled />
+        </label>
+    </div>
+    <noscript><p>Enable JavaScript to try the 3D preview.</p></noscript>
+</terrain-demo>
+
+<script>
+    import {
+        BufferAttribute, Color, DirectionalLight, Group, HemisphereLight, Mesh, MeshStandardMaterial,
+        OrthographicCamera, PlaneGeometry, Scene, WebGLRenderer,
+    } from "three";
+    import { ImprovedNoise } from "three/addons/math/ImprovedNoise.js";
+
+    const chunkWidth = 160;
+    const noise = new ImprovedNoise();
+    const sand = new Color("#ddc498");
+    const grass = new Color("#577742");
+    const rock = new Color("#796d5f");
+    const ridge = new Color("#d9d7d0");
+
+    function terrainHeight(x: number, z: number, seed: number) {
+        let elevation = 0;
+        let frequency = 1 / 120;
+        let amplitude = 1;
+        for (let octave = 0; octave < 4; octave++) {
+            elevation += amplitude * noise.noise(x * frequency + 4, z * frequency + 8, seed * 0.57 + 0.35);
+            frequency *= 2;
+            amplitude *= 0.48;
+        }
+        const distanceFromCenter = Math.hypot(x, z) / (chunkWidth * 0.95);
+        return 42 + 65 * elevation - 83 * distanceFromCenter ** 2;
+    }
+
+    class TerrainDemo extends HTMLElement {
+        #dispose: (() => void) | undefined;
+
+        connectedCallback() {
+            const canvas = this.querySelector("canvas");
+            const generate = this.querySelector<HTMLButtonElement>("[data-generate]");
+            const rotation = this.querySelector<HTMLInputElement>("[data-rotation]");
+            const waterLevel = this.querySelector<HTMLInputElement>("[data-water]");
+            const unavailable = this.querySelector<HTMLElement>("[data-unavailable]");
+            if (!canvas || !generate || !rotation || !waterLevel || !unavailable) return;
+
+            let renderer: WebGLRenderer;
+            try {
+                renderer = new WebGLRenderer({ canvas, antialias: true });
+            } catch {
+                unavailable.hidden = false;
+                canvas.hidden = true;
+                return;
+            }
+
+            const listeners = new AbortController();
+            const { signal } = listeners;
+            unavailable.hidden = true;
+            canvas.hidden = false;
+            generate.disabled = rotation.disabled = waterLevel.disabled = false;
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+            const scene = new Scene();
+            scene.background = new Color("#d6e8f0");
+            const camera = new OrthographicCamera(-240, 240, 155, -155, 1, 1200);
+            scene.add(new HemisphereLight("#f1f8ff", "#a39c83", 1.65));
+            const sunlight = new DirectionalLight("#fff0d6", 2.1);
+            sunlight.position.set(-180, 410, 120);
+            scene.add(sunlight);
+
+            const terrain = new Group();
+            const landMaterial = new MeshStandardMaterial({ vertexColors: true, flatShading: true });
+            const chunks = [-1, 1].flatMap((x) => [-1, 1].map((z) => {
+                const geometry = new PlaneGeometry(chunkWidth, chunkWidth, 36, 36);
+                geometry.rotateX(-Math.PI / 2);
+                geometry.translate(x * chunkWidth / 2, 0, z * chunkWidth / 2);
+                const colors = new BufferAttribute(new Float32Array(geometry.attributes.position.count * 3), 3);
+                geometry.setAttribute("color", colors);
+                const mesh = new Mesh(geometry, landMaterial);
+                terrain.add(mesh);
+                return geometry;
+            }));
+            scene.add(terrain);
+
+            const water = new Mesh(
+                new PlaneGeometry(1100, 1100),
+                new MeshStandardMaterial({ color: "#267eae", roughness: 0.55 }),
+            );
+            water.rotation.x = -Math.PI / 2;
+            scene.add(water);
+
+            let seed = 1;
+            const regenerate = () => {
+                const color = new Color();
+                for (const geometry of chunks) {
+                    const positions = geometry.attributes.position;
+                    const colors = geometry.attributes.color;
+                    for (let index = 0; index < positions.count; index++) {
+                        const height = terrainHeight(positions.getX(index), positions.getZ(index), seed);
+                        positions.setY(index, height);
+                        if (height < 10) color.copy(sand).lerp(grass, Math.max(0, (height - 3) / 7));
+                        else if (height < 45) color.copy(grass).lerp(rock, (height - 10) / 35);
+                        else color.copy(rock).lerp(ridge, Math.min(1, (height - 45) / 32));
+                        colors.setXYZ(index, color.r, color.g, color.b);
+                    }
+                    positions.needsUpdate = colors.needsUpdate = true;
+                    geometry.computeVertexNormals();
+                    geometry.computeBoundingSphere();
+                }
+            };
+            const render = () => {
+                const width = canvas.clientWidth;
+                const height = canvas.clientHeight;
+                if (!width || !height) return;
+                const angle = rotation.valueAsNumber * Math.PI / 180;
+                water.position.y = waterLevel.valueAsNumber;
+                camera.position.set(Math.cos(angle) * 435, 330, Math.sin(angle) * 435);
+                camera.lookAt(0, 7, 0);
+
+                const aspect = width / height;
+                const halfHeight = Math.max(155, 254 / aspect);
+                camera.left = -halfHeight * aspect;
+                camera.right = halfHeight * aspect;
+                camera.top = halfHeight;
+                camera.bottom = -halfHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(width, height, false);
+                renderer.render(scene, camera);
+            };
+
+            const resize = new ResizeObserver(render);
+            resize.observe(canvas);
+            generate.addEventListener("click", () => {
+                seed++;
+                regenerate();
+                render();
+            }, { signal });
+            rotation.addEventListener("input", render, { signal });
+            waterLevel.addEventListener("input", render, { signal });
+
+            this.#dispose = () => {
+                listeners.abort();
+                resize.disconnect();
+                for (const geometry of chunks) geometry.dispose();
+                landMaterial.dispose();
+                water.geometry.dispose();
+                water.material.dispose();
+                renderer.dispose();
+            };
+            regenerate();
+            render();
+        }
+
+        disconnectedCallback() {
+            this.#dispose?.();
+            this.#dispose = undefined;
+        }
+    }
+
+    customElements.define("terrain-demo", TerrainDemo);
+</script>

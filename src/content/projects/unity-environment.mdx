@@ -1,0 +1,24 @@
+---
+title: "Procedural Terrain in Unity"
+description: "Four Unity sketches that explored how to generate a landscape, assemble it from chunks, and add water."
+year: 2020
+category: "Games & simulations"
+technologies: ["Unity", "C#", "Shader Graph"]
+---
+
+import TerrainDemo from "../../components/TerrainDemo.astro";
+
+<TerrainDemo />
+
+## From a height map to an environment
+
+I remember watching a YouTube channel build environments and wanting to try something similar. I kept several small Unity projects as I explored different parts of the problem.
+
+- **Terrain Tutorial** generated a height map from Perlin noise.
+- **Terrain Testing** built meshes from those height samples and experimented with generating the land in chunks.
+- **Water** was a separate scene for working on the water material in Shader Graph.
+- **Environment** brought terrain chunks and water together in a scene I could move through with a camera.
+
+The browser demo is a new, small interpretation of those experiments. Four tiles sample the same height function, so their edges line up. A flat water surface covers the lower terrain. Changing the water level shows how the same height map can give you a different coastline.
+
+[Procedural Landmass Generation by Sebastian Lague](https://github.com/SebLague/Procedural-Landmass-Generation) is a useful reference for the height maps, meshes and terrain chunks explored here.
