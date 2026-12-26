@@ -2,10 +2,12 @@
 title: Native support for bag operations in SQLite
 description: Dissertation research into duplicate-preserving set operations and their execution costs in SQLite.
 year: 2023
-endYear: 2025
+endYear: 2024
 category: Data & research
 technologies: [C, SQLite, SQL, Python, Jupyter]
 ---
+
+The database courses were some of my favourites at Edinburgh, so I chose a database problem for my fourth-year Computer Science honours project. I wanted to see what it would take to add duplicate-preserving operations to SQLite. They’re useful when you want to reconcile repeated records or find how many copies two results have in common.
 
 Consider two query results. The left contains three copies of A and one B. The right contains two copies of A and one C. These are the expected outputs for the duplicate-preserving operations:
 
@@ -18,7 +20,7 @@ The counts illustrate the difference between intersecting or subtracting rows wi
 
 ## Technical details
 
-This was my fourth-year Computer Science honours project at the University of Edinburgh. I started the implementation in 2023, developed and tested it in 2024, and documented the work in my final report, dated 2025. The main goal was to add `EXCEPT ALL` to a SQLite prototype, with `INTERSECT ALL` as the second operator. Duplicate counts matter when a query needs to reconcile repeated records or find how many copies two results have in common.
+I started the prototype in 2023 and completed the dissertation in 2024. I implemented `EXCEPT ALL` first, then used the same counting approach for `INTERSECT ALL`.
 
 ### From SQL to bytecode
 
@@ -38,8 +40,8 @@ For performance, I varied input size, duplicate frequency, the balance between l
 
 ### Findings and trade-offs
 
-The report found approximately **O(n log n)** growth in the SQLite prototype’s table-size tests, consistent with its B-tree lookups. The comparison engines showed approximately linear growth in that experiment. Bag operations also widened the gap versus ordinary set operations in SQLite because they maintain a second B-tree for the counters.
+The results were broadly what I expected given the way the prototype had to use SQLite’s existing bytecode and temporary B-trees. The report found approximately **O(n log n)** growth in the SQLite prototype’s table-size tests, consistent with its B-tree lookups. The comparison engines showed approximately linear growth in that experiment. Bag operations also widened the gap versus ordinary set operations in SQLite because they maintain a second B-tree for the counters.
 
 I evaluated a Bloom filter that skips index lookups when a row is known to be absent. It improved timings for most tested inputs, while its bookkeeping could outweigh the benefit on inputs dominated by repeats. A sort-based approach would be a useful comparison for follow-up work.
 
-*Source: “Native support for bag operations in SQLite,” University of Edinburgh fourth-year project report (2025), chapters 4–7.*
+[Read my 2024 dissertation](https://project-archive.inf.ed.ac.uk/ug4/20244371/ug4_proj.pdf). The University of Edinburgh also includes it in its [2024 outstanding project submissions](https://project-archive.inf.ed.ac.uk/ug4/2024-outstanding.html).
