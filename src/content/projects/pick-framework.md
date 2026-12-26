@@ -8,8 +8,6 @@ demo: https://pick-framework.vercel.app/
 repository: https://github.com/NiklasBurggraaff/pick-framework
 ---
 
-Choose a website or app and follow the questions. The recommendations reflect January 2023.
+I was watching Theo (t3.gg) talk about choosing a web framework and wanted to turn that kind of advice into a decision tree. Start with what you want to build and follow the questions. Each step is a bookmarkable route, and the recommendations reflect what I was thinking in January 2023. [Original decision tree post](https://x.com/niklas_b9/status/1601302587827159040) · [My reply to Theo with the finished site](https://x.com/niklas_b9/status/1613090394882834432).
 
-## Technical details
-
-Each step is a bookmarkable Astro route. Shared components render the questions and recommendations.
+The way I’d described the Vue branch caused some debate on Twitter. What I meant was that Vue’s documentation was well translated and available in many languages, which makes it easier to learn in the language you’re most comfortable reading. I wish I’d explained that in the thread.
