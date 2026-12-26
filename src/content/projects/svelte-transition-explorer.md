@@ -1,6 +1,6 @@
 ---
 title: Svelte Transition Explorer
-description: A playground for tuning Svelte transitions and copying the code for the result.
+description: A playground for comparing Svelte’s built-in transitions and copying their settings.
 year: 2023
 category: Developer tools
 technologies: [Svelte, SvelteKit, TypeScript, Tailwind CSS]
@@ -8,8 +8,4 @@ demo: https://svelte-transition-explorer.vercel.app/
 repository: https://github.com/NiklasBurggraaff/svelte-transition-explorer
 ---
 
-Pick **fly**, change the easing or offset, and toggle the preview.
-
-## Technical details
-
-I built it in May 2023 with SvelteKit. The preview and copyable component use the same settings.
+I wanted an easy way to see how the transitions that come with Svelte differ. The explorer lets you pick one, toggle the preview, and compare it with another. Try **fly** and **fade** to see the difference. When you find settings you want to use, copy the generated code to take the same parameters into your own component.
