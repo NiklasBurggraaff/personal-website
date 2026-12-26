@@ -14,4 +14,4 @@ Paste the example puzzle input and compare the diagram with the computed result.
 
 ## Technical details
 
-I built the app in December 2022 to learn Vue 3 while solving Infi’s Advent of Code challenge. A TypeScript parser reads the rules and numeric parameters, and HTML Canvas draws the resulting path. Vue manages the input form, validation messages and result view.
+The puzzle was straightforward enough that I could spend time making the result interesting to look at. I knew Infi used Vue and wanted an excuse to try it myself. Seeing the route on screen also made it easier to check the answer along the way. A TypeScript parser reads the rules and HTML Canvas draws the path. Winning one of the prizes was a nice bonus. Infi also featured the app in [Infi’s roundup](https://infi.nl/nieuws/advent-of-code-oplossingen-uitgelicht/).
