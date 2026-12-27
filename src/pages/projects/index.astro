@@ -12,10 +12,10 @@ const fieldClass = "bg-lighter w-full rounded-lg border border-lighter px-3 py-2
 ---
 
 <Page title="Projects" subtitle="Software, experiments and research I’ve worked on." slug="projects">
-    <project-catalog class="mx-auto block max-w-7xl px-4 pb-16 sm:px-8">
+    <project-catalog class="mx-auto block max-w-5xl px-4 pb-16 sm:px-8">
         {projects.length ? (
             <>
-                <div data-filters hidden class="mx-auto max-w-5xl mb-6 grid gap-4 sm:grid-cols-4">
+                <div data-filters hidden class="mb-6 grid gap-4 sm:grid-cols-4">
                     <label class="flex flex-col gap-1 sm:col-span-2">
                         <span class="text-sm font-semibold">Search projects</span>
                         <input data-search class={fieldClass} type="search" placeholder="Name, topic or year" />
@@ -35,12 +35,12 @@ const fieldClass = "bg-lighter w-full rounded-lg border border-lighter px-3 py-2
                         </select>
                     </label>
                 </div>
-                <div data-summary hidden class="mx-auto max-w-5xl mb-4 flex flex-wrap items-center justify-between gap-2 text-sm">
+                <div data-summary hidden class="mb-4 flex flex-wrap items-center justify-between gap-2 text-sm">
                     <p data-result-count role="status" aria-atomic="true"></p>
                     <button data-reset type="button" class="underline underline-offset-4">Clear filters</button>
                 </div>
                 <ProjectTimeline {projects} />
-                <ul data-results hidden class="mx-auto max-w-5xl grid gap-4 md:grid-cols-2">
+                <ul data-results hidden class="grid gap-4 md:grid-cols-2">
                     {projects.map(({ id, data }) => (
                         <li
                             data-project
