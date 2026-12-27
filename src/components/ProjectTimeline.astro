@@ -1,7 +1,7 @@
 ---
 import type { CollectionEntry } from "astro:content";
-import { ArrowRight, Braces, ChartLine, Gamepad2, PanelsTopLeft } from "lucide";
-import ProjectThumbnail from "./ProjectThumbnail.astro";
+import { ArrowRight, Braces, Folder, type IconNode, ChartLine, Gamepad2, PanelsTopLeft } from "lucide";
+import { Image } from "astro:assets";
 import LucideIcon from "./LucideIcon.astro";
 import { projectPeriod } from "../content/loadProjects";
 
@@ -9,8 +9,8 @@ type Props = { projects: CollectionEntry<"projects">[] };
 const { projects } = Astro.props;
 function isStandaloneFeature(index: number) {
     return index > 0 && index < projects.length - 1 &&
-        Boolean(projects[index].data.timelineSummary) &&
-        !projects[index - 1].data.timelineSummary && !projects[index + 1].data.timelineSummary;
+        projects[index].data.featured &&
+        !projects[index - 1].data.featured && !projects[index + 1].data.featured;
 }
 
 const years = Map.groupBy(
@@ -18,21 +18,21 @@ const years = Map.groupBy(
         id,
         data,
         classes: {
-            featured: Boolean(data.timelineSummary),
-            afterFeature: Boolean(projects[index - 1]?.data.timelineSummary),
-            beforeFeature: Boolean(projects[index + 1]?.data.timelineSummary),
+            featured: data.featured,
+            afterFeature: Boolean(projects[index - 1]?.data.featured),
+            beforeFeature: Boolean(projects[index + 1]?.data.featured),
             shortLeadIn: isStandaloneFeature(index),
             beforeShortLeadIn: isStandaloneFeature(index + 1),
         },
     })),
     ({ data }) => data.endYear ?? data.year,
 );
-const icons = {
-    "Data & research": ChartLine,
-    "Developer tools": Braces,
-    "Games & simulations": Gamepad2,
-    "Web apps": PanelsTopLeft,
-};
+const icons = new Map<string, IconNode>([
+    ["Data & research", ChartLine],
+    ["Developer tools", Braces],
+    ["Games & simulations", Gamepad2],
+    ["Web apps", PanelsTopLeft],
+]);
 ---
 
 <div data-timeline class="block mx-auto mt-10 max-w-3xl">
@@ -47,9 +47,9 @@ const icons = {
                         <div class="track">
                             <div class="heading bg-neutral">
                                 <span class="marker bg-neutral" aria-hidden="true">
-                                    {data.timelineSummary && <LucideIcon icon={icons[data.category]} class="size-4" />}
+                                    {data.featured && <LucideIcon icon={icons.get(data.category) ?? Folder} class="size-4" />}
                                 </span>
-                                {data.timelineSummary && (
+                                {data.featured && (
                                     <p class="mb-2 font-mono text-xs uppercase tracking-wider">
                                         {data.category}{data.year !== year && ` · ${projectPeriod(data)}`}
                                     </p>
@@ -62,12 +62,18 @@ const icons = {
                                     </a>
                                 </h3>
                             </div>
-                            {data.timelineSummary && (
+                            {data.featured && (
                                 <>
-                                    <p class="mt-4 max-w-prose leading-relaxed">{data.timelineSummary}</p>
-                                    <div class="mt-6 max-w-md overflow-hidden rounded-xl shadow-md" aria-hidden="true">
-                                        <ProjectThumbnail {id} />
-                                    </div>
+                                    <p class="mt-4 max-w-prose leading-relaxed">{data.timelineSummary ?? data.description}</p>
+                                    {data.thumbnail && (
+                                        <Image
+                                            src={data.thumbnail}
+                                            alt=""
+                                            class="mt-6 w-full max-w-md rounded-xl shadow-md"
+                                            widths={data.thumbnail.format === "svg" ? undefined : [448, 896]}
+                                            sizes="(min-width: 40rem) 28rem, 75vw"
+                                        />
+                                    )}
                                 </>
                             )}
                         </div>
