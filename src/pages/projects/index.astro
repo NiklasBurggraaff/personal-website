@@ -2,10 +2,132 @@
 import { FolderTree } from "lucide";
 import Page from "../../layouts/Page.astro";
 import StatusLine from "../../components/StatusLine.astro";
+import { getProjects, projectPeriod } from "../../content/loadProjects";
+
+const projects = await getProjects();
+const categories = [...new Set(projects.map(({ data }) => data.category))].sort();
+const technologies = [...new Set(projects.flatMap(({ data }) => data.technologies))].sort();
+const fieldClass = "bg-lighter w-full rounded-lg border border-lighter px-3 py-2";
 ---
 
-<Page title="Projects" subtitle="Check out projects I've worked on" slug="projects">
-    <section>Content...</section>
+<Page title="Projects" subtitle="Software, experiments and research I’ve worked on." slug="projects">
+    <project-catalog class="mx-auto block max-w-5xl px-4 pb-16 sm:px-8">
+        {projects.length ? (
+            <>
+                <div data-filters hidden class="mb-6 grid gap-4 sm:grid-cols-4">
+                    <label class="flex flex-col gap-1 sm:col-span-2">
+                        <span class="text-sm font-semibold">Search projects</span>
+                        <input data-search class={fieldClass} type="search" placeholder="Name, topic or year" />
+                    </label>
+                    <label class="flex flex-col gap-1">
+                        <span class="text-sm font-semibold">Category</span>
+                        <select data-category-filter class={fieldClass}>
+                            <option value="">All categories</option>
+                            {categories.map((category) => <option>{category}</option>)}
+                        </select>
+                    </label>
+                    <label class="flex flex-col gap-1">
+                        <span class="text-sm font-semibold">Technology</span>
+                        <select data-technology-filter class={fieldClass}>
+                            <option value="">All technologies</option>
+                            {technologies.map((technology) => <option>{technology}</option>)}
+                        </select>
+                    </label>
+                </div>
+                <div data-summary hidden class="mb-4 flex flex-wrap items-center justify-between gap-2 text-sm">
+                    <p data-result-count role="status" aria-atomic="true"></p>
+                    <button data-reset type="button" class="underline underline-offset-4">Clear filters</button>
+                </div>
+                <ul class="grid gap-4 md:grid-cols-2">
+                    {projects.map(({ id, data }) => (
+                        <li
+                            data-project
+                            data-category={data.category}
+                            data-technologies={JSON.stringify(data.technologies)}
+                            data-search-text={`${data.title} ${data.description} ${data.category} ${data.technologies.join(" ")} ${projectPeriod(data)}`}
+                            class="bg-lighter border-lighter flex flex-col gap-3 rounded-2xl border p-5"
+                        >
+                            <p class="text-sm">{data.category} · {projectPeriod(data)}</p>
+                            <h2 class="font-mono text-xl font-semibold">
+                                <a class="underline-offset-4 hover:underline focus-visible:underline" href={`/projects/${id}/`}>
+                                    {data.title}
+                                </a>
+                            </h2>
+                            <p>{data.description}</p>
+                            <p class="text-sm">{data.technologies.join(" · ")}</p>
+                            {data.demo && <a class="mt-auto self-start text-sm font-semibold underline underline-offset-4" href={data.demo}>
+                                Live demo <span class="sr-only">for {data.title}</span>
+                            </a>}
+                        </li>
+                    ))}
+                </ul>
+                <p data-no-results hidden class="bg-lighter rounded-lg p-4">No projects match these filters.</p>
+            </>
+        ) : <p>No project write-ups have been published yet.</p>}
+    </project-catalog>
 
     <StatusLine mode="command" section="Projects" sectionIcon={FolderTree} />
 </Page>
+
+<style>
+    [hidden] {
+        display: none !important;
+    }
+</style>
+
+<script>
+    class ProjectCatalog extends HTMLElement {
+        connectedCallback() {
+            const filters = this.querySelector<HTMLElement>("[data-filters]");
+            const summary = this.querySelector<HTMLElement>("[data-summary]");
+            const search = this.querySelector<HTMLInputElement>("[data-search]");
+            const category = this.querySelector<HTMLSelectElement>("[data-category-filter]");
+            const technology = this.querySelector<HTMLSelectElement>("[data-technology-filter]");
+            const count = this.querySelector<HTMLElement>("[data-result-count]");
+            const reset = this.querySelector<HTMLButtonElement>("[data-reset]");
+            const empty = this.querySelector<HTMLElement>("[data-no-results]");
+            if (!filters || !summary || !search || !category || !technology || !count || !reset || !empty) {
+                return;
+            }
+
+            const projects = [...this.querySelectorAll<HTMLElement>("[data-project]")].map((element) => ({
+                element,
+                category: element.dataset.category,
+                technologies: JSON.parse(element.dataset.technologies ?? "[]") as string[],
+                searchText: (element.dataset.searchText ?? "").toLowerCase(),
+            }));
+
+            const update = () => {
+                const terms = search.value.toLowerCase().split(/\s+/).filter(Boolean);
+                let visible = 0;
+                for (const project of projects) {
+                    const matches =
+                        terms.every((term) => project.searchText.includes(term)) &&
+                        (!category.value || category.value === project.category) &&
+                        (!technology.value || project.technologies.includes(technology.value));
+
+                    project.element.hidden = !matches;
+                    if (matches) visible += 1;
+                }
+                count.textContent = `${visible} of ${projects.length} projects`;
+                empty.hidden = visible !== 0;
+            };
+
+            search.addEventListener("input", update);
+            category.addEventListener("change", update);
+            technology.addEventListener("change", update);
+            reset.addEventListener("click", () => {
+                search.value = "";
+                category.value = "";
+                technology.value = "";
+                update();
+                search.focus();
+            });
+            filters.hidden = false;
+            summary.hidden = false;
+            update();
+        }
+    }
+
+    customElements.define("project-catalog", ProjectCatalog);
+</script>

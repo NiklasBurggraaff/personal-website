@@ -65,4 +65,18 @@ const series = defineCollection({
     schema: z.union([seriesEntry, seriesMain]),
 });
 
-export const collections = { blog, series };
+const projects = defineCollection({
+    loader: glob({ pattern: "**/*.{md,mdx}", base: "./src/content/projects" }),
+    schema: z.object({
+        title: z.string(),
+        description: z.string(),
+        year: z.number().int(),
+        endYear: z.number().int().optional(),
+        category: z.enum(["Web apps", "Developer tools", "Data & research", "Games & simulations"]),
+        technologies: z.array(z.string()).min(1),
+        demo: z.url({ protocol: /^https$/ }).optional(),
+        repository: z.url({ protocol: /^https$/ }).optional(),
+    }),
+});
+
+export const collections = { blog, series, projects };
