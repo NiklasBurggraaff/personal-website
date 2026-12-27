@@ -50,7 +50,7 @@ const fieldClass = "bg-darker h-11 min-w-0 w-full border border-base-500/40 px-3
                             data-category={data.category}
                             data-technologies={JSON.stringify(data.technologies)}
                             data-search-text={`${data.title} ${data.description} ${data.featured ? data.timelineSummary ?? "" : ""} ${data.category} ${data.technologies.join(" ")} ${projectPeriod(data)}`}
-                            class="flex flex-col gap-2 border-b border-base-500/30 py-5"
+                            class="flex flex-col gap-2 border-b border-[var(--editor-rule)] py-5"
                         >
                             <p class="font-mono text-sm">{data.category} · {projectPeriod(data)}</p>
                             <h2 class="font-mono text-xl font-semibold">

@@ -63,6 +63,10 @@ def main():
         if "UFO-Nick" not in text or "DownloadCV" in text:
             raise SystemExit("Expected the final CV entry and no download button in print.")
 
+        line_numbers = "".join(str(number) for number in range(1, 66))
+        if line_numbers not in text:
+            raise SystemExit("Expected CV gutter numbers 1 through 65.")
+
         if args.output:
             args.output.write_bytes(pdf.read_bytes())
 

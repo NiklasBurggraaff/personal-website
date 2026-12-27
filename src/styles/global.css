@@ -119,8 +119,23 @@
     content: "#### ";
 }
 
+:root {
+    --editor-rule: #9e9e9e4d;
+}
+
 .editor-row {
-    @apply border-b border-base-500/30 hover:bg-blue/10 focus-visible:bg-blue/10;
+    @apply relative hover:bg-blue/10 focus-visible:bg-blue/10;
+}
+
+.editor-row::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0 var(--row-inset, 0);
+    border-bottom: 1px solid var(--editor-rule);
+}
+
+.prose hr {
+    border-top: 1px solid var(--editor-rule);
 }
 
 @media screen {
@@ -133,7 +148,8 @@
     }
 
     .prose h2:not(.not-prose *) {
-        @apply border-b border-base-500/30 pb-2;
+        border-bottom: 1px solid var(--editor-rule);
+        @apply pb-2;
     }
 
     .prose pre {

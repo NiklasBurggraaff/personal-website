@@ -26,9 +26,15 @@ const hasHeader = Astro.slots.has("title");
 <style>
     .buffer {
         --gutter: clamp(3.75rem, 9vw, 5.5rem);
-        --number-width: calc(var(--gutter) * 0.65 - 0.4rem);
+        --rail-offset: calc(var(--gutter) * 0.35);
+        --number-width: calc(var(--gutter) - var(--rail-offset) - 0.4rem);
         padding-left: var(--gutter);
-        background: linear-gradient(#9e9e9e40, #9e9e9e40) calc(var(--gutter) * 0.65) 0 / 1px 100% no-repeat;
+        background: linear-gradient(#9e9e9e40, #9e9e9e40) calc(var(--gutter) - var(--rail-offset)) 0 / 1px 100% no-repeat;
+    }
+
+    .buffer:has([data-timeline]) {
+        --gutter: clamp(4.75rem, 10vw, 6rem);
+        --number-width: calc(var(--gutter) - var(--rail-offset) - 1.25rem);
     }
 
     .number {
