@@ -1,0 +1,26 @@
+---
+title: "Pi Estimation"
+description: "Two sketches that let you watch different estimates of π converge."
+year: 2020
+category: "Data & research"
+technologies: ["JavaScript", "HTML", "p5.js"]
+---
+
+## Circle sampling
+
+<iframe src="https://editor.p5js.org/NiklasBurggraaff/full/iV-xERwM6" title="Original Pi Circle p5.js sketch" width="640" height="520" loading="lazy" allowFullScreen class="block w-full rounded-lg border-0"></iframe>
+
+## Random walk
+
+<iframe src="https://editor.p5js.org/NiklasBurggraaff/full/6dMMo-Vwh" title="Original Random Walk p5.js sketch" width="640" height="520" loading="lazy" allowFullScreen class="block w-full rounded-lg border-0"></iframe>
+
+## Why I built it
+
+A YouTube video I saw for Pi Day made me want to compare how different methods approach π. I built two p5.js sketches and plotted both estimates over time. My original sketches are embedded above.
+
+- **Circle sampling.** Drop points uniformly into a square around a circle. The fraction that land inside the circle estimates its share of the square's area. Multiply that fraction by four to estimate π.
+- **Random walk.** Start 10,000 walkers at zero. At every step, each moves one place left or right at random. Over many steps, the mean absolute distance from zero approaches a relationship with π. The sketch estimates π by dividing twice the step count by the square of that mean distance.
+
+[Original Pi Circle sketch](https://editor.p5js.org/NiklasBurggraaff/full/iV-xERwM6) · [Original Random Walk sketch](https://editor.p5js.org/NiklasBurggraaff/full/6dMMo-Vwh)
+
+The [Pi estimations collection](https://editor.p5js.org/NiklasBurggraaff/collections/QOuQIFjzW) also includes my Buffon’s needle experiment and a sketch that lets you step through one walker.
