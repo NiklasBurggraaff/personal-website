@@ -1,6 +1,8 @@
 ---
 title: Formula 1 Elo
 description: A Python experiment that replays past Formula 1 seasons to estimate how driver ratings evolve from race to race.
+timelineSummary: >-
+  I wondered how Formula 1 drivers would rank if I rated them like chess players. I replayed every season from 1980 through 2021, updating each driver’s Elo after each race.
 year: 2022
 category: Data & research
 technologies: [Python, NumPy, Matplotlib]

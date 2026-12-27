@@ -1,0 +1,133 @@
+---
+import type { CollectionEntry } from "astro:content";
+import { ArrowRight, Braces, ChartLine, Gamepad2, PanelsTopLeft } from "lucide";
+import LucideIcon from "./LucideIcon.astro";
+import { projectPeriod } from "../content/loadProjects";
+
+type Props = { projects: CollectionEntry<"projects">[] };
+const { projects } = Astro.props;
+const years = Map.groupBy(projects, ({ data }) => data.endYear ?? data.year);
+const icons = {
+    "Data & research": ChartLine,
+    "Developer tools": Braces,
+    "Games & simulations": Gamepad2,
+    "Web apps": PanelsTopLeft,
+};
+---
+
+<div data-timeline class="mx-auto mt-12 max-w-3xl">
+    {[...years].map(([year, entries]) => (
+        <section class="year">
+            <h2 class="sticky top-20 self-start font-mono text-xl font-bold tracking-tight sm:text-4xl">
+                {year}
+            </h2>
+            <ul>
+                {entries.map(({ id, data }) => (
+                    <li class:list={["entry", { featured: data.timelineSummary }]}>
+                        <span class="marker bg-neutral" aria-hidden="true">
+                            {data.timelineSummary && <LucideIcon icon={icons[data.category]} class="size-4" />}
+                        </span>
+                        {data.timelineSummary && (
+                            <p class="mb-2 font-mono text-xs uppercase tracking-wider">
+                                {data.category}{data.year !== year && ` · ${projectPeriod(data)}`}
+                            </p>
+                        )}
+                        <h3>
+                            <a href={`/projects/${id}/`} class="group flex items-baseline justify-between gap-3 font-mono underline-offset-4 hover:underline focus-visible:underline">
+                                {data.title}
+                                <LucideIcon icon={ArrowRight} aria-hidden="true"
+                                    class="size-4 shrink-0 opacity-60 group-hover:opacity-100 motion-safe:transition-transform motion-safe:group-hover:translate-x-1" />
+                            </a>
+                        </h3>
+                        {data.timelineSummary && <p class="mt-2 max-w-prose leading-relaxed">{data.timelineSummary}</p>}
+                    </li>
+                ))}
+            </ul>
+        </section>
+    ))}
+</div>
+
+<style>
+    [hidden] { display: none; }
+
+    .year {
+        --inset: clamp(1.5rem, 5vw, 3rem);
+        display: grid;
+        grid-template-columns: clamp(4.5rem, 16vw, 9rem) 1fr;
+    }
+
+    ul {
+        position: relative;
+        padding: 0 0 3rem var(--inset);
+    }
+
+    ul::before {
+        content: "";
+        position: absolute;
+        inset: 0 auto 0 0;
+        width: 2px;
+        background: currentColor;
+        opacity: 0.25;
+    }
+
+    .year:first-child ul::before { top: 1.25rem; }
+    .year:last-child ul { padding-bottom: 0; }
+    .year:last-child ul::before { mask-image: linear-gradient(black, transparent); }
+
+    .entry {
+        position: relative;
+        padding-block: 0.7rem;
+    }
+
+    .entry + .entry {
+        border-top: 1px solid color-mix(in srgb, currentColor 15%, transparent);
+    }
+
+    .marker {
+        position: absolute;
+        left: calc(1px - var(--inset));
+        top: 1.45rem;
+        transform: translate(-50%, -50%);
+        width: 0.65rem;
+        height: 0.65rem;
+        border: 2px solid currentColor;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+    }
+
+    .featured { padding-bottom: 1.5rem; }
+    .featured .marker {
+        width: 2rem;
+        height: 2rem;
+        top: 1.2rem;
+        border-color: var(--color-primary, #61a3e6);
+    }
+
+    .entry:focus-within .marker, .entry:hover .marker {
+        background: #61a3e6;
+        border-color: #61a3e6;
+        color: #181b1f;
+    }
+
+    .featured h3 {
+        font-size: clamp(1.15rem, 3vw, 1.5rem);
+        font-weight: 600;
+        line-height: 1.3;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        @supports (animation-timeline: view()) {
+            .entry {
+                animation: arrive linear both;
+                animation-timeline: view();
+                animation-range: entry 0% cover 18%;
+            }
+        }
+    }
+
+    @keyframes arrive {
+        from { opacity: 0.55; translate: 0 0.75rem; }
+        to { opacity: 1; translate: 0 0; }
+    }
+</style>
