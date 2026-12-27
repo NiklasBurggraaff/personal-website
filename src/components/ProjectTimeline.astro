@@ -7,12 +7,23 @@ import { projectPeriod } from "../content/loadProjects";
 
 type Props = { projects: CollectionEntry<"projects">[] };
 const { projects } = Astro.props;
+function isStandaloneFeature(index: number) {
+    return index > 0 && index < projects.length - 1 &&
+        Boolean(projects[index].data.timelineSummary) &&
+        !projects[index - 1].data.timelineSummary && !projects[index + 1].data.timelineSummary;
+}
+
 const years = Map.groupBy(
     projects.map(({ id, data }, index) => ({
         id,
         data,
-        afterFeature: Boolean(projects[index - 1]?.data.timelineSummary),
-        beforeFeature: Boolean(projects[index + 1]?.data.timelineSummary),
+        classes: {
+            featured: Boolean(data.timelineSummary),
+            afterFeature: Boolean(projects[index - 1]?.data.timelineSummary),
+            beforeFeature: Boolean(projects[index + 1]?.data.timelineSummary),
+            shortLeadIn: isStandaloneFeature(index),
+            beforeShortLeadIn: isStandaloneFeature(index + 1),
+        },
     })),
     ({ data }) => data.endYear ?? data.year,
 );
@@ -31,8 +42,8 @@ const icons = {
                 {year}
             </h2>
             <ul>
-                {entries.map(({ id, data, beforeFeature, afterFeature }) => (
-                    <li class:list={["entry", { featured: data.timelineSummary, beforeFeature, afterFeature }]}>
+                {entries.map(({ id, data, classes }) => (
+                    <li class:list={["entry", classes]}>
                         <div class="track">
                             <div class="heading bg-neutral">
                                 <span class="marker bg-neutral" aria-hidden="true">
@@ -168,6 +179,14 @@ const icons = {
             .beforeFeature .track::after { content: ""; }
             .afterFeature .track { margin-top: calc(-1 * var(--reach)); }
             .afterFeature .track::before { content: ""; }
+
+            @media (width < 40rem) {
+                /* Shorten only the incoming gap and its matching sticky travel. */
+                .beforeShortLeadIn, .shortLeadIn { --lead-in: 6svh; }
+                .beforeShortLeadIn .track { margin-bottom: calc(-1 * var(--lead-in)); }
+                .beforeShortLeadIn .track::after { height: var(--lead-in); }
+                .entry.shortLeadIn { padding-top: var(--lead-in); }
+            }
 
             .beforeFeature .heading, .afterFeature .heading {
                 position: sticky;
