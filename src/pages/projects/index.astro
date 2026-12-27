@@ -76,6 +76,10 @@ const fieldClass = "bg-darker h-11 min-w-0 w-full border border-base-500/40 px-3
 
 <style>
     @media (width < 40rem) {
+        /* WebKit can let an option's intrinsic width escape the icon button. */
+        .filter { overflow: hidden; }
+        .filter:focus-within { outline: 2px solid #61a3e6; }
+
         .filter select {
             appearance: none;
             color: transparent;

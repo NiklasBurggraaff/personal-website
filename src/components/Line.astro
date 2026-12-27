@@ -5,7 +5,7 @@ import LucideIcon from "./LucideIcon.astro";
 type Props = {
     as?: "div" | "span" | "p" | "h2" | "h3";
     class?: string;
-    number?: number | string;
+    number?: number | string | null;
     icon?: IconNode | "square";
     active?: boolean;
 };
@@ -14,8 +14,10 @@ const { as: Tag = "div", class: className, number, icon, active } = Astro.props;
 ---
 
 <Tag class:list={["editor-line", className]}>
-    <span class="gutter" aria-hidden={number === undefined ? "true" : undefined}>
-        <span class:list={["label", { automatic: number === undefined, active: active || number !== undefined }]}>{number}</span>
+    <span class="gutter" aria-hidden={number == null ? "true" : undefined}>
+        {number !== null && (
+            <span class:list={["label", { automatic: number === undefined, active: active || number !== undefined }]}>{number}</span>
+        )}
         {icon && (
             <span class:list={["marker bg-neutral", { square: icon === "square" }]} aria-hidden="true">
                 {icon !== "square" && <LucideIcon {icon} class="size-4" />}
@@ -37,18 +39,21 @@ const { as: Tag = "div", class: className, number, icon, active } = Astro.props;
         right: 100%;
         top: 0;
         width: var(--gutter);
-        height: 1lh;
         display: flex;
         align-items: center;
         user-select: none;
         pointer-events: none;
     }
 
+    /* An in-flow text strut keeps icons centered on the first line in WebKit. */
+    .gutter::before { content: "\200b"; }
+
     .label {
-        width: calc(100% - var(--rail-offset) - var(--label-gap));
+        align-self: flex-start;
+        width: var(--number-width);
         text-align: right;
         color: #767676;
-        font: 400 clamp(0.75rem, 1.5vw, 0.875rem)/1 var(--font-jetbrains-mono), monospace;
+        font: 400 clamp(0.75rem, 1.5vw, 0.875rem)/1.5 var(--font-jetbrains-mono), monospace;
         letter-spacing: normal;
     }
 

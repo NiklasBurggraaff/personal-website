@@ -20,7 +20,9 @@ const years = Map.groupBy(
         data,
         classes: {
             featured: data.featured,
-            afterFeature: Boolean(projects[index - 1]?.data.featured),
+            // A sticky lead-in must never pull a title into the previous year.
+            afterFeature: Boolean(projects[index - 1]?.data.featured) &&
+                (projects[index - 1].data.endYear ?? projects[index - 1].data.year) === (data.endYear ?? data.year),
             beforeFeature: Boolean(projects[index + 1]?.data.featured),
             shortLeadIn: isStandaloneFeature(index),
             beforeShortLeadIn: isStandaloneFeature(index + 1),
@@ -39,6 +41,7 @@ const icons = new Map<string, IconNode>([
 <div data-timeline class="block mt-10">
     {[...years].map(([year, entries]) => (
         <section class="year" aria-label={String(year)}>
+            <h2 class="year-label bg-neutral font-mono">{year}</h2>
             <ul>
                 {entries.map(({ id, data, classes }, index) => (
                     <li class:list={["entry", classes]}>
@@ -46,7 +49,7 @@ const icons = new Map<string, IconNode>([
                             <div class="heading bg-neutral">
                                 <Line
                                     as="h3"
-                                    number={index === 0 ? year : undefined}
+                                    number={index === 0 ? null : undefined}
                                     icon={data.featured ? (icons.get(data.category) ?? Folder) : "square"}
                                     class={data.featured ? "text-xl font-semibold leading-8 sm:text-2xl" : "leading-6"}
                                 >
@@ -88,6 +91,29 @@ const icons = new Map<string, IconNode>([
 
     .year {
         --year-gap: clamp(2rem, 6svh, 5rem);
+    }
+
+    /* The year belongs to the whole section, not the first scrolling project. */
+    @media screen {
+        .year {
+            display: grid;
+            grid-template-columns: var(--gutter) minmax(0, 1fr);
+            margin-left: calc(-1 * var(--gutter));
+        }
+
+        .year-label {
+            position: sticky;
+            top: 3.5rem;
+            z-index: 2;
+            align-self: start;
+            width: var(--number-width);
+            padding-block: 0.5rem;
+            color: #61a3e6;
+            text-align: right;
+            font-size: clamp(0.75rem, 1.5vw, 0.875rem);
+            font-weight: 700;
+            line-height: 1.5;
+        }
     }
 
     .year:not(:last-child) ul { padding-bottom: var(--year-gap); }
@@ -149,7 +175,9 @@ const icons = new Map<string, IconNode>([
                 scroll-margin-block: 5rem;
             }
 
+            .year .entry:first-child .heading { padding-top: 0; }
             .beforeFeature .heading { top: 3rem; }
+            .entry:first-child.beforeFeature .heading { top: 4rem; }
             .afterFeature .heading { bottom: 2rem; }
         }
     }
