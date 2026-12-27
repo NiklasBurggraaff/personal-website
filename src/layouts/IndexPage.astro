@@ -1,0 +1,88 @@
+---
+import { SITE_TITLE } from "../consts";
+import Layout from "./Layout.astro";
+
+type Props = { title: string; subtitle: string; slug: string };
+const { title, subtitle, slug } = Astro.props;
+---
+
+<Layout title={`${title} | ${SITE_TITLE}`} description={subtitle}>
+    <div class="mx-auto max-w-[56rem] px-3 pt-12 pb-16 sm:px-8">
+        <div class="buffer">
+            <h1 class="relative font-mono text-4xl font-bold text-base-800 sm:text-5xl dark:text-base-200"
+                transition:name={slug + "-title"}>
+                <span class="number top-1/2 -translate-y-1/2" aria-hidden="true">1</span>
+                <span aria-hidden="true" class="text-blue">#</span> {title}
+            </h1>
+            <p class="relative mt-6 font-mono leading-7 sm:text-lg">
+                <span class="number top-0 text-blue" aria-hidden="true">2</span>
+                {subtitle}
+            </p>
+            <numbered-lines class="relative flow-root pt-10">
+                <span class="number top-0 whitespace-pre" aria-hidden="true"></span>
+                <slot />
+            </numbered-lines>
+        </div>
+    </div>
+    <slot name="status" />
+</Layout>
+
+<style>
+    .buffer {
+        --gutter: clamp(2.75rem, 8vw, 4rem);
+        padding-left: var(--gutter);
+        background: linear-gradient(#9e9e9e40, #9e9e9e40) calc(var(--gutter) * 0.65) 0 / 1px 100% no-repeat;
+    }
+
+    .number {
+        position: absolute;
+        left: calc(-1 * var(--gutter));
+        width: calc(var(--gutter) * 0.65 - 0.4rem);
+        text-align: right;
+        font-family: var(--font-jetbrains-mono), monospace;
+        font-size: clamp(0.75rem, 1.5vw, 0.875rem);
+        font-weight: 400;
+        line-height: 1.75rem;
+        user-select: none;
+        pointer-events: none;
+    }
+
+    .number:not(.text-blue) {
+        color: #767676;
+    }
+
+    :global(.dark) .number:not(.text-blue) {
+        color: #9e9e9e;
+    }
+
+    numbered-lines .number {
+        line-height: 2.5rem;
+    }
+
+    @media print {
+        .buffer { padding: 0; background: none; }
+        .number { display: none; }
+    }
+</style>
+
+<script>
+    class NumberedLines extends HTMLElement {
+        // Only measure the content. The absolute gutter never changes its height.
+        private observer = new ResizeObserver(([entry]) => {
+            const gutter = this.querySelector(".number")!;
+            const step = parseFloat(getComputedStyle(gutter).lineHeight);
+            const count = Math.floor(entry.borderBoxSize[0].blockSize / step);
+            gutter.textContent = Array.from({ length: count }, (_, i) => i + 3).join("\n");
+        });
+
+        connectedCallback() {
+            this.observer.observe(this, { box: "border-box" });
+        }
+
+        disconnectedCallback() {
+            this.observer.disconnect();
+        }
+    }
+
+    customElements.define("numbered-lines", NumberedLines);
+</script>

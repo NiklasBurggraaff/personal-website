@@ -2,7 +2,7 @@
 import ProjectTimeline from "../../components/ProjectTimeline.astro";
 import LucideIcon from "../../components/LucideIcon.astro";
 import { FolderTree, Shapes, CodeXml } from "lucide";
-import Page from "../../layouts/Page.astro";
+import Page from "../../layouts/IndexPage.astro";
 import StatusLine from "../../components/StatusLine.astro";
 import { getProjects, projectPeriod } from "../../content/loadProjects";
 
@@ -13,10 +13,10 @@ const fieldClass = "bg-darker h-11 min-w-0 w-full border border-base-500/40 px-3
 ---
 
 <Page title="Projects" subtitle="Software, experiments and research I’ve worked on." slug="projects">
-    <project-catalog class="mx-auto block max-w-5xl px-4 pb-16 sm:px-8">
+    <project-catalog class="block">
         {projects.length ? (
             <>
-                <div data-filters hidden class="mx-auto grid max-w-3xl grid-cols-[minmax(0,1fr)_2.75rem_2.75rem] gap-2 sm:grid-cols-[minmax(0,1fr)_11rem_11rem] sm:gap-3">
+                <div data-filters hidden class="grid grid-cols-[minmax(0,1fr)_2.75rem_2.75rem] gap-2 sm:grid-cols-[minmax(0,1fr)_10rem_10rem] sm:gap-3">
                     <label class="min-w-0">
                         <span class="sr-only">Search projects</span>
                         <input data-search class={fieldClass} type="search" placeholder="Search projects" />
@@ -38,12 +38,12 @@ const fieldClass = "bg-darker h-11 min-w-0 w-full border border-base-500/40 px-3
                         </select>
                     </label>
                 </div>
-                <div data-summary hidden class="mx-auto my-4 max-w-3xl font-mono flex flex-wrap items-center justify-between gap-2 text-sm">
+                <div data-summary hidden class="my-4 font-mono flex flex-wrap items-center justify-between gap-2 text-sm">
                     <p data-result-count role="status" aria-atomic="true"></p>
                     <button data-reset type="button" class="underline underline-offset-4">Clear filters</button>
                 </div>
                 <ProjectTimeline {projects} />
-                <ul data-results hidden class="mx-auto max-w-3xl">
+                <ul data-results hidden>
                     {projects.map(({ id, data }) => (
                         <li
                             data-project
@@ -66,21 +66,16 @@ const fieldClass = "bg-darker h-11 min-w-0 w-full border border-base-500/40 px-3
                         </li>
                     ))}
                 </ul>
-                <p data-no-results hidden class="mx-auto max-w-3xl py-4 font-mono">No projects match these filters.</p>
+                <p data-no-results hidden class="py-4 font-mono">No projects match these filters.</p>
             </>
         ) : <p>No project write-ups have been published yet.</p>}
     </project-catalog>
 
-    <StatusLine mode="command" section="Projects" sectionIcon={FolderTree} />
+    <StatusLine slot="status" mode="command" section="Projects" sectionIcon={FolderTree} />
 </Page>
 
 <style>
     @media (width < 40rem) {
-        [data-filters] {
-            width: calc(100vw - 2rem);
-            margin-inline: 0;
-        }
-
         .filter select {
             appearance: none;
             color: transparent;

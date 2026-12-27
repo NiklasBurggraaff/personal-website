@@ -53,21 +53,20 @@ const path = Astro.url.pathname.split("/").filter(Boolean);
         </a>
         <Header />
         <main id="main-content" class="grow flex flex-col *:w-full">
-            {path.length > 0 && (
-                <nav aria-label="Breadcrumb" class="mx-auto flex max-w-5xl items-center gap-2 border-b border-base-500/30 px-4 py-3 font-mono text-sm sm:px-8 print:hidden">
-                    <a href="/" aria-label="Home" class="text-blue hover:underline">~</a>
-                    {path.map((part, index) => (
-                        <>
-                            <span aria-hidden="true" class="text-base-500">/</span>
-                            {index === path.length - 1 ? (
-                                <span class="truncate" aria-current="page">{part}</span>
-                            ) : (
-                                <a class="hover:underline" href={"/" + path.slice(0, index + 1).join("/") + "/"}>{part}</a>
-                            )}
-                        </>
-                    ))}
-                </nav>
-            )}
+            <nav aria-label="Breadcrumb" class="mx-auto flex max-w-5xl items-center gap-2 border-b border-base-500/30 px-4 py-3 font-mono text-sm sm:px-8 print:hidden">
+                <a href="/" aria-label="Home" class="text-blue hover:underline">~</a>
+                {path.length === 0 && <span aria-current="page">/</span>}
+                {path.map((part, index) => (
+                    <>
+                        <span aria-hidden="true" class="text-base-500">/</span>
+                        {index === path.length - 1 ? (
+                            <span class="truncate" aria-current="page">{part}</span>
+                        ) : (
+                            <a class="hover:underline" href={"/" + path.slice(0, index + 1).join("/") + "/"}>{part}</a>
+                        )}
+                    </>
+                ))}
+            </nav>
             <slot />
         </main>
         <Footer />
