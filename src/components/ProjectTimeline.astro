@@ -82,6 +82,7 @@ const icons = {
     [hidden] { display: none; }
 
     .year {
+        --year-gap: clamp(2rem, 6svh, 5rem);
         --inset: clamp(1.5rem, 5vw, 3rem);
         display: grid;
         grid-template-columns: clamp(4.5rem, 16vw, 9rem) minmax(0, 1fr);
@@ -89,7 +90,7 @@ const icons = {
 
     ul {
         position: relative;
-        padding: 0 0 clamp(2rem, 6svh, 5rem) var(--inset);
+        padding: 0 0 var(--year-gap) var(--inset);
     }
 
     ul::before {
@@ -166,7 +167,7 @@ const icons = {
 
             /* Reserve one shared gap between a feature and each neighbor. */
             .entry.featured { padding-block: calc(var(--reach) + 1.5rem); }
-            .featured.afterFeature, .year:first-child .entry:first-child { padding-top: 0.5rem; }
+            .featured.afterFeature { padding-top: 0.5rem; }
             .year:last-child .entry:last-child { padding-bottom: 24svh; }
             .entry:is(.featured, .afterFeature) { border-top: 0; }
 
@@ -175,18 +176,21 @@ const icons = {
             .track { pointer-events: none; }
             .track > * { pointer-events: auto; }
             .track::before, .track::after { display: block; height: var(--reach); }
-            .beforeFeature .track { margin-bottom: calc(-1 * var(--reach)); }
-            .beforeFeature .track::after { content: ""; }
+            .beforeFeature .track { margin-bottom: calc(-1 * var(--outgoing, var(--reach))); }
+            .beforeFeature .track::after { content: ""; height: var(--outgoing, var(--reach)); }
             .afterFeature .track { margin-top: calc(-1 * var(--reach)); }
             .afterFeature .track::before { content: ""; }
 
             @media (width < 40rem) {
                 /* Shorten only the incoming gap and its matching sticky travel. */
                 .beforeShortLeadIn, .shortLeadIn { --lead-in: 6svh; }
-                .beforeShortLeadIn .track { margin-bottom: calc(-1 * var(--lead-in)); }
-                .beforeShortLeadIn .track::after { height: var(--lead-in); }
+                .beforeShortLeadIn { --outgoing: var(--lead-in); }
                 .entry.shortLeadIn { padding-top: var(--lead-in); }
             }
+
+            /* The year break already provides space for the preceding title to release. */
+            .year .entry:first-child { padding-top: 0.5rem; }
+            .year .beforeFeature:last-child { --outgoing: var(--year-gap); }
 
             .beforeFeature .heading, .afterFeature .heading {
                 position: sticky;
