@@ -1,6 +1,6 @@
 ---
 import HeaderSocialLink from "./HeaderSocialLink.astro";
-import { Ellipsis } from "lucide";
+import { Menu } from "lucide";
 
 const socialItems = [
     { title: "Twitter", link: "https://twitter.com/niklas_b9", icon: "twitter" },
@@ -19,7 +19,7 @@ const socialItems = [
             aria-controls="social-menu"
             aria-expanded="false"
         >
-            <HeaderSocialLink icon={Ellipsis} index={0} />
+            <HeaderSocialLink icon={Menu} index={0} />
         </button>
         <ul
             class="flex flex-col absolute right-0 top-11 bg-lighter p-1 border-lighter rounded-lg"

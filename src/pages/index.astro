@@ -2,7 +2,6 @@
 import { Image } from "astro:assets";
 import { Home } from "lucide";
 import HomeCard from "../components/HomeCard.astro";
-import Prose from "../components/Prose.astro";
 import Layout from "../layouts/Layout.astro";
 
 import redBull from "../../public/red-bull.png";
@@ -102,21 +101,6 @@ import StatusLine from "../components/StatusLine.astro";
     </div>
 
     <div class="py-4"></div>
-
-    <Prose class="mx-auto px-8 py-16">
-        <!-- https://github.com/bartoszjarocki/cv?tab=readme-ov-file -->
-        <h2 class="!mt-0">About</h2>
-
-        <p>Just some basic information about me</p>
-
-        <h2>Lorem Ipsum</h2>
-
-        <p>
-            Lorem ipsum dolor sit amet consectetur adipisicing elit. Facere a nisi asperiores
-            corrupti, eius dolore itaque voluptatem ipsam reiciendis eveniet est cupiditate officia
-            impedit laboriosam, numquam deleniti sunt esse velit?
-        </p>
-    </Prose>
 
     <StatusLine mode="normal" section="Home" sectionIcon={Home} />
 </Layout>
