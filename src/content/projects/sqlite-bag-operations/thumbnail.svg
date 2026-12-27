@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="340" viewBox="0 0 480 340" fill="#fffdfb" font-family="monospace">
+  <rect width="480" height="340" fill="#172638" />
+  <path d="M36 170H444" stroke="#476382" stroke-dasharray="5 5" />
+  <g transform="translate(36 38)">
+    <text y="30" font-size="19">Left</text>
+    <g transform="translate(204 0)" fill="#99caff">
+      <rect width="46" height="46" rx="9" opacity=".15" />
+      <text x="23" y="31" text-anchor="middle" font-size="23">A</text>
+    </g>
+    <g transform="translate(258 0)" fill="#99caff">
+      <rect width="46" height="46" rx="9" opacity=".15" />
+      <text x="23" y="31" text-anchor="middle" font-size="23">A</text>
+    </g>
+    <g transform="translate(312 0)" fill="#99caff">
+      <rect width="46" height="46" rx="9" opacity=".15" />
+      <text x="23" y="31" text-anchor="middle" font-size="23">A</text>
+    </g>
+    <g transform="translate(366 0)" fill="#62dba3">
+      <rect width="46" height="46" rx="9" opacity=".15" />
+      <text x="23" y="31" text-anchor="middle" font-size="23">B</text>
+    </g>
+  </g>
+  <g transform="translate(36 100)">
+    <text y="30" font-size="19">Right</text>
+    <g transform="translate(204 0)" fill="#99caff">
+      <rect width="46" height="46" rx="9" opacity=".15" />
+      <text x="23" y="31" text-anchor="middle" font-size="23">A</text>
+    </g>
+    <g transform="translate(258 0)" fill="#99caff">
+      <rect width="46" height="46" rx="9" opacity=".15" />
+      <text x="23" y="31" text-anchor="middle" font-size="23">A</text>
+    </g>
+    <g transform="translate(312 0)" fill="#ffc17b">
+      <rect width="46" height="46" rx="9" opacity=".15" />
+      <text x="23" y="31" text-anchor="middle" font-size="23">C</text>
+    </g>
+  </g>
+  <g transform="translate(36 194)">
+    <text y="30" font-size="19">INTERSECT ALL</text>
+    <g transform="translate(204 0)" fill="#99caff">
+      <rect width="46" height="46" rx="9" opacity=".15" />
+      <text x="23" y="31" text-anchor="middle" font-size="23">A</text>
+    </g>
+    <g transform="translate(258 0)" fill="#99caff">
+      <rect width="46" height="46" rx="9" opacity=".15" />
+      <text x="23" y="31" text-anchor="middle" font-size="23">A</text>
+    </g>
+  </g>
+  <g transform="translate(36 256)">
+    <text y="30" font-size="19">EXCEPT ALL</text>
+    <g transform="translate(204 0)" fill="#99caff">
+      <rect width="46" height="46" rx="9" opacity=".15" />
+      <text x="23" y="31" text-anchor="middle" font-size="23">A</text>
+    </g>
+    <g transform="translate(258 0)" fill="#62dba3">
+      <rect width="46" height="46" rx="9" opacity=".15" />
+      <text x="23" y="31" text-anchor="middle" font-size="23">B</text>
+    </g>
+  </g>
+</svg>

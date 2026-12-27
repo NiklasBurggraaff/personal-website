@@ -1,6 +1,8 @@
 ---
 title: "Quoridor AI in Haskell"
 description: "A prize-winning university project about teaching a computer to weigh routes and walls in Quoridor."
+featured: true
+thumbnail: ./quoridor-ai/thumbnail.svg
 timelineSummary: >-
   Should you move closer to the finish or put a wall in your opponent’s way? I taught a Haskell program to weigh up both routes. It won first prize in our university course’s Quoridor competition.
 year: 2021

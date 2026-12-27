@@ -1,6 +1,8 @@
 ---
 title: Svelte Runia
 description: A headless Svelte component library for building accessible UI with Svelte 5 runes.
+featured: true
+thumbnail: ./svelte-runia/thumbnail.svg
 timelineSummary: >-
   I built a library of accessible components to try out Svelte 5 runes. The components handle state and keyboard interaction while leaving the markup and styling up to you.
 year: 2024

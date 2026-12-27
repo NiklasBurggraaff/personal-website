@@ -67,13 +67,15 @@ const series = defineCollection({
 
 const projects = defineCollection({
     loader: glob({ pattern: "**/*.{md,mdx}", base: "./src/content/projects" }),
-    schema: z.object({
+    schema: ({ image }) => z.object({
         title: z.string(),
         description: z.string(),
-        timelineSummary: z.string().optional(),
+        featured: z.boolean().default(false),
+        timelineSummary: z.string().trim().min(1).optional(),
+        thumbnail: image().optional(),
         year: z.number().int(),
         endYear: z.number().int().optional(),
-        category: z.enum(["Web apps", "Developer tools", "Data & research", "Games & simulations"]),
+        category: z.string().trim().min(1),
         technologies: z.array(z.string()).min(1),
         demo: z.url({ protocol: /^https$/ }).optional(),
         repository: z.url({ protocol: /^https$/ }).optional(),
