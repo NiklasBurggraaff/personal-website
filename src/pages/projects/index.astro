@@ -1,9 +1,8 @@
 ---
 import ProjectTimeline from "../../components/ProjectTimeline.astro";
 import LucideIcon from "../../components/LucideIcon.astro";
-import { FolderTree, Shapes, CodeXml } from "lucide";
+import { Shapes, CodeXml } from "lucide";
 import Page from "../../layouts/Page.astro";
-import StatusLine from "../../components/StatusLine.astro";
 import { getProjects, projectPeriod } from "../../content/loadProjects";
 
 const projects = await getProjects();
@@ -13,7 +12,7 @@ const fieldClass = "bg-lighter h-11 min-w-0 w-full rounded-lg border border-ligh
 ---
 
 <Page title="Projects" subtitle="Software, experiments and research I’ve worked on." slug="projects">
-    <project-catalog class="mx-auto block max-w-5xl px-4 pb-16 sm:px-8">
+    <project-catalog class="wrap block pb-16">
         {projects.length ? (
             <>
                 <div data-filters hidden class="mx-auto grid max-w-3xl grid-cols-[minmax(0,1fr)_2.75rem_2.75rem] gap-2 sm:grid-cols-[minmax(0,1fr)_11rem_11rem] sm:gap-3">
@@ -70,8 +69,6 @@ const fieldClass = "bg-lighter h-11 min-w-0 w-full rounded-lg border border-ligh
             </>
         ) : <p>No project write-ups have been published yet.</p>}
     </project-catalog>
-
-    <StatusLine mode="command" section="Projects" sectionIcon={FolderTree} />
 </Page>
 
 <style>

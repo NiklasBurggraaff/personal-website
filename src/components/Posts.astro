@@ -1,0 +1,25 @@
+---
+import { getMainPosts } from "../content/loadContent";
+import { ArrowUpRight } from "lucide";
+import LucideIcon from "./LucideIcon.astro";
+interface Props {limit?: number}
+const posts = (await getMainPosts()).sort((a,b)=> +b.data.pubDate - +a.data.pubDate);
+---
+{posts.slice(0,Astro.props.limit).map(({id,data}) =>
+    <a href={`/blog/${id}/`}>
+        <time class="caption" datetime={data.pubDate.toISOString()}>{data.pubDate.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})}</time>
+        <div>
+            <h3 set:html={data.title}/>
+            <p>{data.description}</p>
+        </div>
+        <LucideIcon icon={ArrowUpRight}/>
+    </a>
+)}
+<style>
+    a {display:grid;grid-template-columns:160px 1fr auto;gap:16px;padding:28px 0;border-top:1px solid var(--line)}
+    time {padding-top:7px}
+    h3 {font-size:24px;line-height:1.3;font-weight:600;letter-spacing:-.04em}
+    p {margin-top:6px;color:var(--muted)}
+    a:hover {color:var(--accent)}
+    @media(max-width:680px){a {grid-template-columns:1fr auto} time {grid-column:span 2}}
+</style>

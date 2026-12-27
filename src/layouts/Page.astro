@@ -1,5 +1,4 @@
 ---
-import Prose from "../components/Prose.astro";
 import { SITE_TITLE } from "../consts";
 import Layout from "./Layout.astro";
 
@@ -11,15 +10,15 @@ type Props = {
 };
 
 const { title, subtitle, slug, description = subtitle } = Astro.props;
+const wide = slug === "projects" || slug === "blog";
 ---
 
 <Layout title={title && `${title} | ${SITE_TITLE}`} {description}>
     {(title || subtitle) && (
-        <Prose class="mx-auto px-8 py-16">
+        <div class:list={["page-title", wide ? "wrap" : "mx-auto max-w-[65ch] px-8 text-[1.1rem]"]}>
             {title && <h1 transition:name={slug && `${slug}-title`}>{title}</h1>}
             {subtitle && <p class="lead">{subtitle}</p>}
-            <hr class="border-t-2" />
-        </Prose>
+        </div>
     )}
     <slot />
 </Layout>

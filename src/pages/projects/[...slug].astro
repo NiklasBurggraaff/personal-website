@@ -1,9 +1,7 @@
 ---
 import { render } from "astro:content";
-import { FolderTree } from "lucide";
 import Page from "../../layouts/Page.astro";
 import Prose from "../../components/Prose.astro";
-import StatusLine from "../../components/StatusLine.astro";
 import { getProjects, projectPeriod } from "../../content/loadProjects";
 
 export async function getStaticPaths() {
@@ -31,7 +29,7 @@ const embeddedDemo = demo && embeddableDemoOrigins.has(new URL(demo).origin) ? d
         <a href="/projects/">← All projects</a>
         <p>{projectPeriod(project.data)} · {category}</p>
 
-        <h2>Demo</h2>
+        {demo && <h2>Demo</h2>}
         {demo && <p><a href={demo}>Open live demo</a></p>}
         {embeddedDemo && (
             <iframe
@@ -48,6 +46,4 @@ const embeddedDemo = demo && embeddableDemoOrigins.has(new URL(demo).origin) ? d
         <p><strong>Stack</strong> · {technologies.join(" · ")}</p>
         {repository && <p><a href={repository}>View source code</a></p>}
     </Prose>
-
-    <StatusLine mode="command" section="Projects" sectionIcon={FolderTree} />
 </Page>

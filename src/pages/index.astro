@@ -1,106 +1,80 @@
 ---
-import { Image } from "astro:assets";
-import { Home } from "lucide";
-import HomeCard from "../components/HomeCard.astro";
+import { ArrowDown, ArrowRight, ArrowUpRight } from "lucide";
+import { Icon } from "astro-icon/components";
+import LucideIcon from "../components/LucideIcon.astro";
+import Sculpture from "../components/Sculpture.astro";
+import Artwork from "../components/Artwork.astro";
+import Posts from "../components/Posts.astro";
 import Layout from "../layouts/Layout.astro";
-
-import redBull from "../../public/red-bull.png";
-import StatusLine from "../components/StatusLine.astro";
+import { getProjects } from "../content/loadProjects";
+const projects = await getProjects();
+const selected = ["formula-1-elo","metaballs","boids"].map(slug => projects.find(p => p.id === slug)!);
 ---
-
 <Layout>
-    <div
-        class="relative flex w-full flex-col items-center justify-center px-4 py-24 md:px-8 min-h-[calc(100svh-10rem)] print:min-h-fit"
-    >
-        <div
-            class="flex flex-col gap-y-4 pb-4 sm:gap-y-5 sm:pb-5 md:gap-y-8 md:pb-8 font-mono text-4xl text-base-500 xs:text-5xl sm:text-6xl md:text-7xl lg:text-8xl"
-        >
-            <div
-                class="flex items-center before:content-['0'] before:mr-[1em] sm:before:mr-[1.5em] before:text-4xl before:sm:text-5xl before:md:text-6xl before:lg:text-7xl before:invisible"
-            >
-                <span
-                    class="font-mono text-base-400 dark:text-base-600 text-base xs:text-xl sm:text-2xl md:text-3xl lg:text-4xl"
-                    >// Curious Software Dev</span
-                >
-            </div>
-            <div
-                class="flex items-center before:content-['1'] before:mr-[1em] sm:before:mr-[1.5em] before:text-4xl before:sm:text-5xl before:md:text-6xl before:lg:text-7xl before:text-base-400 before:dark:text-base-600"
-            >
-                <span>Niklas</span>
-            </div>
-            <div
-                class="flex items-center before:content-['2'] before:mr-[1em] sm:before:mr-[1.5em] before:text-4xl before:sm:text-5xl before:md:text-6xl before:lg:text-7xl before:text-base-800 before:dark:text-base-200"
-            >
-                <div
-                    class="relative inline"
-                    role="button"
-                    tabindex="0"
-                    aria-haspopup="menu"
-                    aria-expanded="false"
-                    aria-controls="spelling-error-menu"
-                >
-                    <span
-                        class="decoration-2 xs:decoration-[2.5px] sm:decoration-[3px] md:decoration-[3.5px] lg:decoration-4 underline-offset-4 xs:underline-offset-[5px] sm:underline-offset-[6px] md:underline-offset-[7px] lg:underline-offset-8 underline decoration-wavy decoration-red pb-2"
-                        >Burggraaff</span
-                    >
+    <div class="wrap">
+        <section class="hero">
+            <div>
+                <p class="caption role">Systems Engineer</p>
+                <h1>Niklas<br/>Burggraaff<span>.</span></h1>
+                <p class="intro">I build wind tunnel systems at <strong>Red Bull Technology</strong> and explore simulations, graphics and software in my spare time.</p>
+                <div class="links">
+                    <a class="primary" href="#projects">View projects <LucideIcon icon={ArrowDown}/></a>
+                    <a href="https://github.com/NiklasBurggraaff" aria-label="GitHub"><Icon name="github"/></a>
+                    <a href="https://www.linkedin.com/in/niklas-burggraaff/" aria-label="LinkedIn"><Icon name="linkedin"/></a>
                 </div>
-                <span class="select-none text-base-800 dark:text-base-200 animate-blink">|</span>
             </div>
-        </div>
-    </div>
-
-    <div class="px-6 xs:px-16 sm:px-32">
-        <section class="mx-auto flex max-w-7xl flex-col xs:flex-row flex-wrap justify-center gap-8">
-            <script>
-                // Do not animate home cards after transition
-                document.addEventListener("astro:after-swap", () => {
-                    const homeCards = document.querySelectorAll(".home-card");
-
-                    homeCards.forEach((card) => {
-                        card.classList.remove("home-card");
-                    });
-                });
-            </script>
-            <HomeCard href="blog" title="Blog" description={"Check it out"} index={0}>
-                <p class="text-pretty">
-                    I sometimes like to write about what I learn to share with others!
-                </p>
-                <!-- <p>I write about things to learn and share this with other people!</p> -->
-            </HomeCard>
-            <HomeCard href="projects" title="Projects" description={"Some showcases"} index={1}>
-                <p>These are projects that would be a shame not to share.</p>
-            </HomeCard>
-            <HomeCard
-                href="cv"
-                title="CV"
-                description={"Where do I work?"}
-                index={2}
-                class="relative"
-            >
-                <p>Experience throughout my education and career.</p>
-                <div
-                    class="absolute right-0 top-0 h-fit w-fit not-prose group-hover:block print:hidden"
-                    aria-hidden="true"
-                >
-                    <div
-                        class="bg-lighter prose shadow-xs print:shadow-none
-                        absolute z-10 rounded-3xl inset-0"
-                    >
-                    </div>
-                    <Image
-                        src={redBull}
-                        alt="Red Bull Racing logo"
-                        width={128}
-                        height={30}
-                        class="group-hover:rotate-12 group-hover:-translate-y-16 transition-transform m-6 pointer-events-none"
-                        loading="lazy"
-                    />
-                </div>
-            </HomeCard>
+            <Sculpture/>
+        </section>
+        <section id="projects">
+            <div class="section-heading">
+                <h2>Selected projects</h2>
+                <a href="/projects/">All projects <LucideIcon icon={ArrowRight}/></a>
+            </div>
+            <div class="selection">
+                {selected.map(({id,data}) => <a href={`/projects/${id}/`}>
+                    <Artwork {id}/>
+                    <h3>{data.title}<LucideIcon icon={ArrowUpRight}/></h3>
+                    <p>{data.description}</p>
+                </a>)}
+            </div>
+        </section>
+        <section>
+            <div class="section-heading">
+                <h2>Latest writing</h2>
+                <a href="/blog/">All posts <LucideIcon icon={ArrowRight}/></a>
+            </div>
+            <Posts limit={3}/>
         </section>
     </div>
-
-    <div class="py-4"></div>
-
-    <StatusLine mode="normal" section="Home" sectionIcon={Home} />
 </Layout>
+<style>
+    section {padding:44px 0 72px;border-top:1px solid var(--line)}
+    .hero {display:grid;grid-template-columns:1.04fr 1fr;gap:5%;align-items:center;padding:clamp(60px,6vw,95px) 6px clamp(58px,5.7vw,90px) 0;border:none}
+    .role {color:var(--accent);display:flex;align-items:center;gap:12px}
+    .role:before {content:"";width:30px;height:2px;background:currentColor}
+    h1 {font-size:min(7.85vw,104px);font-weight:650;letter-spacing:-.082em;line-height:.96;margin:24px 0 26px -.055em}
+    h1 span {color:var(--accent)}
+    .intro {max-width:465px;font-size:clamp(17px,1.45vw,20px);color:var(--muted);line-height:1.58;letter-spacing:-.019em;text-wrap:pretty}
+    strong {font-weight:580;color:var(--ink)}
+    .links,.section-heading,.section-heading a,h3 {display:flex;align-items:center}
+    .links {gap:23px;margin-top:32px}
+    .links a:not(.primary):hover,.selection a:hover h3 {color:var(--accent)}
+    .links :global(svg) {width:22px;height:22px}
+    .section-heading,h3 {justify-content:space-between}
+    .section-heading {margin-bottom:28px}
+    .section-heading a {gap:8px;font-size:15px;font-weight:550;color:var(--accent)}
+    .section-heading a:hover {text-decoration:underline}
+    .section-heading svg {width:19px}
+    h2 {font-size:clamp(27px,3vw,42px);letter-spacing:-.06em;font-weight:610;line-height:1.2}
+    .selection {display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+    h3 {font-size:24px;letter-spacing:-.045em;font-weight:610;margin:17px 0 5px}
+    .selection p {color:var(--muted);line-height:1.6}
+    @media(max-width:780px){
+        .hero,.selection {grid-template-columns:1fr;gap:42px}
+        .hero {padding:50px 0}
+        knot-study {margin:0 5px}
+        h1 {font-size:min(16vw,100px)}
+        .section-heading a {font-size:13px;gap:3px}
+        section {padding:32px 0 46px}
+    }
+</style>

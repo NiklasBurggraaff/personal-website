@@ -1,26 +1,33 @@
 ---
-import HeaderLink from "./HeaderLink.astro";
-import { Newspaper, FolderTree, GraduationCap, Home } from "lucide";
-import HeaderSocials from "./HeaderSocials.astro";
+import LucideIcon from "./LucideIcon.astro";
+import { Moon, Sun, ArrowUpRight } from "lucide";
+const links = ["Home", "Projects", "Blog", "About", "CV"];
 ---
-
-<header
-    class:list={[
-        "sticky top-0 bg-darker relative h-12 w-full",
-        "z-30 print:absolute print:shadow-none print:border-none",
-    ]}
-    transition:animate="none"
->
-    <div class="max-w-5xl mx-auto flex items-center justify-between">
-        <nav class="h-full flex items-center">
-            <HeaderLink href="/" icon={Home} class="!px-4">
-                <span class="hidden xs:inline md:hidden">NB</span>
-                <span class="hidden md:inline">Niklas Burggraaff</span>
-            </HeaderLink>
-            <HeaderLink href="/blog" icon={Newspaper}> Blog </HeaderLink>
-            <HeaderLink href="/projects" icon={FolderTree}> Projects </HeaderLink>
-            <HeaderLink href="/cv" icon={GraduationCap}> CV </HeaderLink>
-        </nav>
-        <HeaderSocials />
+<header class="wrap mast">
+    <a href="/" aria-label="Niklas Burggraaff home" class="brand">NB<span>.</span></a>
+    <nav aria-label="Main">
+        {links.map(label => {
+            const href = label === "Home" ? "/" : "/" + label.toLowerCase() + "/";
+            const active = href === "/" ? Astro.url.pathname === "/" : (Astro.url.pathname + "/").startsWith(href);
+            return <a href={href} aria-current={active ? "page" : undefined}>{label}</a>;
+        })}
+    </nav>
+    <div class="actions">
+        <button id="theme" aria-label="Toggle dark mode">
+            <LucideIcon icon={Moon} class="dark:hidden" />
+            <LucideIcon icon={Sun} class="hidden dark:block" />
+        </button>
+        <a href="mailto:niklasburggraaff@gmail.com" class="contact">Get in touch <LucideIcon icon={ArrowUpRight}/></a>
     </div>
 </header>
+<script>
+    document.addEventListener("astro:before-swap", event => {
+        event.newDocument.documentElement.classList.toggle("dark", document.documentElement.classList.contains("dark"));
+    });
+    document.addEventListener("astro:page-load", () => {
+        document.querySelector("#theme")?.addEventListener("click", () => {
+            const dark = document.documentElement.classList.toggle("dark");
+            localStorage.setItem("theme", dark ? "dark" : "light");
+        });
+    });
+</script>

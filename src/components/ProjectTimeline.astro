@@ -45,8 +45,8 @@ const icons = new Map<string, IconNode>([
                 {entries.map(({ id, data, classes }) => (
                     <li class:list={["entry", classes]}>
                         <div class="track">
-                            <div class="heading bg-neutral">
-                                <span class="marker bg-neutral" aria-hidden="true">
+                            <div class="heading">
+                                <span class="marker" aria-hidden="true">
                                     {data.featured && <LucideIcon icon={icons.get(data.category) ?? Folder} class="size-4" />}
                                 </span>
                                 {data.featured && (
@@ -123,6 +123,8 @@ const icons = new Map<string, IconNode>([
     .featured { --space: clamp(3rem, 9svh, 7rem); }
     .entry:first-child { padding-top: 0.5rem; }
     .heading { position: relative; }
+    .heading, .marker { background: var(--paper); }
+    .heading h3 a { font-family: var(--sans); letter-spacing: -.03em; }
 
     .entry + .entry {
         border-top: 1px solid color-mix(in srgb, currentColor 15%, transparent);
@@ -145,13 +147,13 @@ const icons = new Map<string, IconNode>([
         width: 2rem;
         height: 2rem;
         top: 0.5rem;
-        border-color: var(--color-primary, #61a3e6);
+        border-color: var(--accent);
     }
 
     .heading:focus-within .marker, .heading:hover .marker {
-        background: #61a3e6;
-        border-color: #61a3e6;
-        color: #181b1f;
+        background: var(--accent);
+        border-color: var(--accent);
+        color: var(--paper);
     }
 
     .featured h3 {

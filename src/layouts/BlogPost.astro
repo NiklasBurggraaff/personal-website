@@ -3,8 +3,6 @@ import type { ComponentProps } from "astro/types";
 import Layout from "./Layout.astro";
 import Prose from "../components/Prose.astro";
 import { SITE_TITLE } from "../consts";
-import StatusLine from "../components/StatusLine.astro";
-import { Newspaper } from "lucide";
 
 type Props = {
     slug: string;
@@ -18,7 +16,7 @@ const { slug, title, description, pubDate, ...props } = Astro.props;
 
 <Layout {...props} title={`${title} | ${SITE_TITLE}`} {description}>
     <article>
-        <Prose class="mx-auto px-8 pb-16 pt-32 print:py-16 md:pt-48">
+        <Prose class="mx-auto px-8 pb-16 pt-16">
             <slot name="supertitle" />
             <h1 transition:name={`${slug}-title`} set:html={title}></h1>
             {description && <p class="lead">{description}</p>}
@@ -44,11 +42,4 @@ const { slug, title, description, pubDate, ...props } = Astro.props;
             <slot />
         </Prose>
     </article>
-    <StatusLine
-        mode="insert"
-        section="Blog"
-        sectionIcon={Newspaper}
-        pageTitle={title}
-        headings={[]}
-    />
 </Layout>

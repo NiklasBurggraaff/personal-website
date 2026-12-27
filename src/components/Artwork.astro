@@ -1,0 +1,35 @@
+---
+interface Props { id: string }
+const { id } = Astro.props;
+const range = (length:number) => Array.from({length},(_,i)=>i);
+---
+<div>
+<svg viewBox="0 0 400 250" aria-hidden="true">
+    {id === "formula-1-elo" ? <>
+        <rect width="400" height="250" fill="#ff653f"/>
+        <g transform="rotate(-19 200 125)" fill="#231d23">
+            {range(9).map(i => <path d={`M-100 ${40+i*20} H${70+i*12} l16 -14 H-100Z`}/>)}
+            {range(7).map(i => range(10).map(j => (i+j)%2===0 &&
+                <rect transform={`translate(${106+i*12+j*40} ${i*40-15}) skewX(16.7)`} width="40.5" height="40.5"/>))}
+        </g>
+    </> : id === "metaballs" ? <>
+        <rect width="400" height="250" fill="#c2b5ff"/>
+        <g transform="rotate(-29 200 125)" fill="none" stroke="#4325ae" stroke-width="1.8">
+            {range(24).map(i => <path transform={`translate(200 125) scale(${.42+i*.046})`}
+                d="M-180 0 C-180 -102 -87 -130 -15 -72 C42 -25 54 -90 120 -82 C226 -70 206 82 120 82 C54 90 42 25 -15 72 C-87 130 -180 102 -180 0Z"/>)}
+        </g>
+    </> : <>
+        <rect width="400" height="250" fill="#a9dfcf"/>
+        {range(96).map(i => {
+            const x = (i*137)%440-20;
+            const y = 113 + Math.sin(x/76)*55 + Math.sin(i*76)*((i*53)%138);
+            return <path transform={`translate(${x} ${y}) rotate(${-28+Math.cos(x/76)*42+Math.sin(i)*22}) scale(${.4+(i%7)*.14})`} fill="#074f48" d="M-10 -7L14 0L-10 7L-5 0Z"/>;
+        })}
+    </>}
+</svg>
+</div>
+<style>
+    div {border-radius:12px;overflow:hidden}
+    svg {width:100%;transition:transform .4s}
+    @media(prefers-reduced-motion:no-preference){a:hover svg {transform:scale(1.06)}}
+</style>

@@ -1,0 +1,76 @@
+---
+import LucideIcon from "./LucideIcon.astro";
+import { ArrowLeft, ArrowRight } from "lucide";
+---
+<knot-study>
+    <div class="plot">
+        <canvas width="1200" height="900" tabindex="0" aria-label="Wireframe knot. Drag or use the arrow keys to rotate."></canvas>
+        <i></i><i></i><i></i><i></i>
+    </div>
+    <div class="caption">
+        <span aria-live="polite">Fig. 01 — Trefoil knot</span>
+        <button aria-label="Previous sculpture"><LucideIcon icon={ArrowLeft}/></button>
+        <button aria-label="Next sculpture"><LucideIcon icon={ArrowRight}/></button>
+    </div>
+</knot-study>
+<script>
+    import { drawKnot } from "../lib/knot";
+    class KnotStudy extends HTMLElement {
+        connectedCallback() {
+            const canvas = this.querySelector("canvas")!;
+            const names = ["Trefoil knot", "Figure-eight knot", "Cinquefoil knot"];
+            let index = 0, yaw = 0, pitch = 0;
+            const render = () => drawKnot(canvas, index, yaw, pitch);
+            this.querySelectorAll("button").forEach((button, i) => {
+                button.onclick = () => {
+                    index = (index + (i ? 1 : names.length - 1)) % names.length;
+                    this.querySelector("span")!.textContent = `Fig. 0${index + 1} — ${names[index]}`;
+                    yaw = pitch = 0;
+                    render();
+                };
+            });
+            let x = 0, y = 0, frame = 0;
+            canvas.onkeydown = event => {
+                switch (event.key) {
+                    case "ArrowLeft": yaw -= .15; break;
+                    case "ArrowRight": yaw += .15; break;
+                    case "ArrowUp": pitch += .15; break;
+                    case "ArrowDown": pitch -= .15; break;
+                    default: return;
+                }
+                event.preventDefault();
+                render();
+            };
+            canvas.onpointerdown = e => {
+                canvas.setPointerCapture(e.pointerId);
+                x = e.clientX; y = e.clientY;
+            };
+            canvas.onpointermove = e => {
+                if (!canvas.hasPointerCapture(e.pointerId)) return;
+                yaw += (e.clientX - x) / 110;
+                pitch -= (e.clientY - y) / 110;
+                x = e.clientX; y = e.clientY;
+                cancelAnimationFrame(frame);
+                frame = requestAnimationFrame(render);
+            };
+            render();
+        }
+    }
+    customElements.define("knot-study", KnotStudy);
+</script>
+<style>
+    knot-study {display:block; min-width:0}
+    .plot {position:relative; background:radial-gradient(circle, var(--grid) .8px, transparent 1px) center/20px 20px}
+    canvas {width:100%;cursor:grab;touch-action:pan-y}
+    canvas:active {cursor:grabbing}
+    i {position:absolute; color:var(--muted);font:18px/1 monospace;transform:translate(-50%,-50%)}
+    i::after {content:"+"}
+    i:nth-of-type(even) {left:100%}
+    i:nth-of-type(-n+2) {top:0}
+    .caption {display:flex;align-items:center;gap:8px;margin-top:20px}
+    span {margin-right:auto}
+    button {border-radius:50%;border:1px solid var(--line);width:35px;height:35px;display:grid;place-items:center}
+    button:hover {background:var(--accent);color:var(--paper)}
+    svg {width:17px}
+    :global(.dark) canvas {filter:invert(1) hue-rotate(180deg) brightness(1.4);mix-blend-mode:screen}
+</style>
