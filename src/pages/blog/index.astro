@@ -1,6 +1,5 @@
 ---
 import Page from "../../layouts/Page.astro";
-import LinkCard from "../../components/LinkCard.astro";
 import { getMainPosts } from "../../content/loadContent";
 import StatusLine from "../../components/StatusLine.astro";
 import { Newspaper } from "lucide";
@@ -10,58 +9,27 @@ const posts = (await getMainPosts()).sort(
 );
 ---
 
-<Page title="Blog" subtitle="Please read my blog" slug="blog">
-    <section class="mb-16">
-        <ul class="mx-auto grid md:grid-cols-2 max-w-5xl gap-8 px-8">
-            {
-                posts.map(({ id: slug, collection, data: { title, description, pubDate } }) => (
-                    <li class="list-none flex justify-center">
-                        <LinkCard
-                            href={"/blog/" + slug}
-                            class="relative flex-1"
-                            {title}
-                            {description}
-                            viewTransitionPrefix={slug}
-                        >
-                            <time
-                                slot="header"
-                                class="text-[0.8em] text-base-500"
-                                transition:name={`${slug}-date`}
-                                datetime={pubDate.toISOString()}
-                            >
-                                {pubDate.toLocaleDateString(undefined, {
-                                    day: "numeric",
-                                    month: "short",
-                                    year: "numeric",
-                                })}
-                            </time>
-                            {collection === "series" && (
-                                <div
-                                    class="absolute left-2 top-2 -z-10 h-full w-full rounded-3xl bg-inherit
-                                    border border-base-300 dark:border-base-800
-                                    transition-transform group-hover:-rotate-2
-                                    motion-reduce:transition-none motion-reduce:hover:transform-none"
-                                    aria-hidden="true"
-                                />
-                                <div
-                                    class="absolute left-1 top-1 -z-10 h-full w-full rounded-3xl bg-inherit
-                                    border border-base-300 dark:border-base-800
-                                    transition-transform group-hover:-rotate-1
-                                    motion-reduce:transition-none motion-reduce:hover:transform-none"
-                                    aria-hidden="true"
-                                />
-                                <div
-                                    class="absolute left-0 top-0 -z-10 h-full w-full rounded-3xl
-                                    border border-base-300 dark:border-base-800 bg-inherit"
-                                    aria-hidden="true"
-                                />
-                            )}
-                        </LinkCard>
-                    </li>
-                ))
-            }
-        </ul>
-    </section>
+<Page title="Blog" subtitle="Notes on software and things I’ve learned." slug="blog">
+    <ol class="mx-auto mb-16 max-w-3xl px-4 sm:px-8">
+        {posts.map(({ id, collection, data: { title, description, pubDate } }, index) => (
+            <li>
+                <a href={"/blog/" + id + "/"} class="editor-row grid grid-cols-[2.5rem_1fr] py-5 font-mono sm:grid-cols-[4rem_1fr]">
+                    <span aria-hidden="true" class="text-sm text-base-600 dark:text-base-500">
+                        {String(index + 1).padStart(2, "0")}
+                    </span>
+                    <div class="border-l border-base-500/30 pl-4">
+                        <time class="text-sm" datetime={pubDate.toISOString()}>
+                            {pubDate.toLocaleDateString("en-GB", { dateStyle: "medium" })}
+                        </time>
+                        {collection === "series" && <span class="ml-4 text-sm text-blue">[series]</span>}
+                        <h2 class="my-2 text-xl text-base-800 dark:text-base-200 sm:text-2xl"
+                            transition:name={id + "-title"} set:html={title} />
+                        <p class="font-body leading-relaxed">{description}</p>
+                    </div>
+                </a>
+            </li>
+        ))}
+    </ol>
 
     <StatusLine mode="insert" section="Blog" sectionIcon={Newspaper} />
 </Page>

@@ -28,8 +28,7 @@ const embeddedDemo = demo && embeddableDemoOrigins.has(new URL(demo).origin) ? d
 
 <Page {title} subtitle={description} slug={`project-${project.id}`}>
     <Prose class="mx-auto px-4 pb-16 sm:px-8">
-        <a href="/projects/">← All projects</a>
-        <p>{projectPeriod(project.data)} · {category}</p>
+        <p class="font-mono text-sm">{projectPeriod(project.data)} · {category}</p>
 
         <h2>Demo</h2>
         {demo && <p><a href={demo}>Open live demo</a></p>}
@@ -40,7 +39,7 @@ const embeddedDemo = demo && embeddableDemoOrigins.has(new URL(demo).origin) ? d
                 loading="lazy"
                 referrerpolicy="no-referrer"
                 sandbox="allow-scripts allow-same-origin allow-forms"
-                class="border-lighter h-[34rem] w-full rounded-xl border md:h-[44rem]"
+                class="border-lighter h-[34rem] w-full border md:h-[44rem]"
             ></iframe>
         )}
         <Content />

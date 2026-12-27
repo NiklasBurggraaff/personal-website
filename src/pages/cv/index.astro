@@ -11,7 +11,7 @@ import Prose from "../../components/Prose.astro";
         <button
             id="download-cv"
             type="button"
-            class="cursor-pointer rounded border border-current px-3 py-2 font-mono text-sm hover:underline focus-visible:outline-2 focus-visible:outline-offset-2"
+            class="cursor-pointer bg-darker border border-base-500/40 hover:border-blue px-3 py-2 font-mono text-sm hover:underline focus-visible:outline-2 focus-visible:outline-offset-2"
         >
             Download CV
         </button>
@@ -157,7 +157,7 @@ import Prose from "../../components/Prose.astro";
         </div>
     </Prose>
 
-    <div class="print:hidden">
+    <div class="contents print:hidden">
         <StatusLine mode="visual" section="CV" sectionIcon={GraduationCap} />
     </div>
 </Layout>

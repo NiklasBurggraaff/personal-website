@@ -118,3 +118,25 @@
 .prose :where(h4):not(:where([class~="not-prose"] *))::before {
     content: "#### ";
 }
+
+.editor-row {
+    @apply border-b border-base-500/30 hover:bg-blue/10 focus-visible:bg-blue/10;
+}
+
+@media screen {
+    .prose {
+        overflow-wrap: anywhere;
+    }
+
+    .prose :is(h1, h2, h3, h4)::before {
+        @apply text-blue;
+    }
+
+    .prose h2:not(.not-prose *) {
+        @apply border-b border-base-500/30 pb-2;
+    }
+
+    .prose pre {
+        @apply rounded-none border-l-2 border-blue;
+    }
+}

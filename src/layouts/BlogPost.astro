@@ -18,11 +18,11 @@ const { slug, title, description, pubDate, ...props } = Astro.props;
 
 <Layout {...props} title={`${title} | ${SITE_TITLE}`} {description}>
     <article>
-        <Prose class="mx-auto px-8 pb-16 pt-32 print:py-16 md:pt-48">
+        <Prose class="mx-auto px-4 pb-16 pt-10 sm:px-8 print:py-16">
             <slot name="supertitle" />
             <h1 transition:name={`${slug}-title`} set:html={title}></h1>
             {description && <p class="lead">{description}</p>}
-            <div>
+            <div class="flex flex-wrap items-baseline gap-x-6 font-mono text-sm">
                 <div>By Niklas Burggraaff</div>
                 {
                     pubDate && (

@@ -38,7 +38,7 @@ const icons = new Map<string, IconNode>([
 <div data-timeline class="block mx-auto mt-10 max-w-3xl">
     {[...years].map(([year, entries]) => (
         <section class="year">
-            <h2 class="sticky top-20 self-start font-mono text-xl font-bold tracking-tight sm:text-4xl">
+            <h2 class="sticky top-20 self-start text-blue font-mono text-xl font-bold tracking-tight sm:text-4xl">
                 {year}
             </h2>
             <ul>
@@ -69,7 +69,7 @@ const icons = new Map<string, IconNode>([
                                         <Image
                                             src={data.thumbnail}
                                             alt=""
-                                            class="mt-6 w-full max-w-md rounded-xl shadow-md"
+                                            class="mt-6 w-full max-w-md border border-base-500/30"
                                             widths={data.thumbnail.format === "svg" ? undefined : [448, 896]}
                                             sizes="(min-width: 40rem) 28rem, 75vw"
                                         />
@@ -136,7 +136,7 @@ const icons = new Map<string, IconNode>([
         width: 0.65rem;
         height: 0.65rem;
         border: 2px solid currentColor;
-        border-radius: 50%;
+        color: var(--color-primary, #61a3e6);
         display: grid;
         place-items: center;
     }

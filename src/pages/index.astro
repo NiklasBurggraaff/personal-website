@@ -6,9 +6,9 @@ import Surname from "../components/Surname.svelte";
 import Layout from "../layouts/Layout.astro";
 
 const sections = [
-    { title: "Blog", href: "/blog/", icon: Newspaper, description: "Notes on software" },
-    { title: "Projects", href: "/projects/", icon: FolderTree, description: "Things I’ve built" },
-    { title: "CV", href: "/cv/", icon: FileText, description: "Experience and education" },
+    { title: "Blog", href: "/blog/", icon: Newspaper, subtitle: "Check it out", description: "I sometimes like to write about what I learn to share with others!" },
+    { title: "Projects", href: "/projects/", icon: FolderTree, subtitle: "Some showcases", description: "These are projects that would be a shame not to share." },
+    { title: "CV", href: "/cv/", icon: FileText, subtitle: "Where do I work?", description: "Experience throughout my education and career." },
 ];
 ---
 
@@ -26,35 +26,40 @@ const sections = [
                 </span>
             </h1>
 
-            <div class="line spacer" aria-hidden="true"><span class="number">3</span></div>
+            {[3, 4, 5, 6, 7].map(number => (
+                <div class="line spacer" aria-hidden="true"><span class="number">{number}</span></div>
+            ))}
             <p class="line leading-relaxed sm:text-lg">
-                <span aria-hidden="true" class="number">4</span>
+                <span aria-hidden="true" class="number">8</span>
                 <span class="max-w-[54ch] text-pretty">
                     I’m a systems engineer at Red Bull Technology. I build software for wind tunnel
                     testing and write about what I learn along the way.
                 </span>
             </p>
-            <div class="line spacer" aria-hidden="true"><span class="number">5</span></div>
+            {[9, 10, 11, 12].map(number => (
+                <div class="line spacer" aria-hidden="true"><span class="number">{number}</span></div>
+            ))}
 
             <nav aria-label="Explore">
-                {sections.map(({ title, href, icon, description }, index) => (
+                {sections.map(({ title, href, icon, subtitle, description }, index) => (
                     <div class="line">
-                        <span aria-hidden="true" class="number">{index + 6}</span>
+                        <span aria-hidden="true" class="number">{index + 13}</span>
                         <a
                             href={href}
-                            class="group flex items-center gap-3 border-b border-base-500/25 py-3 pr-2 hover:bg-blue/10 focus-visible:bg-blue/10 sm:gap-5"
+                            class="editor-row grid grid-cols-[1fr_auto] gap-x-3 gap-y-2 py-5 sm:grid-cols-[9rem_1fr_auto]"
                         >
-                            <span class="flex w-32 items-center gap-3 text-base-800 dark:text-base-200">
+                            <span class="flex items-center self-start gap-3 text-base-800 dark:text-base-200">
                                 <LucideIcon icon={icon} class="size-5 text-blue" aria-hidden="true" />
                                 {title}
                             </span>
-                            <span class="hidden text-sm text-base-600 dark:text-base-400 xs:inline">
+                            <span class="col-start-1 row-start-2 text-sm leading-relaxed sm:col-start-2 sm:row-start-1">
+                                <span class="block text-base-800 dark:text-base-200">{subtitle}</span>
                                 {description}
                             </span>
                             <LucideIcon
                                 icon={ArrowUpRight}
                                 aria-hidden="true"
-                                class="ml-auto size-4 group-hover:text-blue group-focus-visible:text-blue"
+                                class="size-4 self-center text-blue"
                             />
                         </a>
                     </div>
@@ -98,8 +103,10 @@ const sections = [
     }
 
     .spacer {
-        height: 3rem;
+        height: clamp(2rem, 5svh, 4rem);
     }
+
+    nav .number { align-self: start; margin-top: 1.25rem; }
 
     p .number {
         align-self: start;

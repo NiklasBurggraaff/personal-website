@@ -15,10 +15,9 @@ const { title, subtitle, slug, description = subtitle } = Astro.props;
 
 <Layout title={title && `${title} | ${SITE_TITLE}`} {description}>
     {(title || subtitle) && (
-        <Prose class="mx-auto px-8 py-16">
+        <Prose class="mx-auto px-4 py-10 sm:px-8">
             {title && <h1 transition:name={slug && `${slug}-title`}>{title}</h1>}
             {subtitle && <p class="lead">{subtitle}</p>}
-            <hr class="border-t-2" />
         </Prose>
     )}
     <slot />
