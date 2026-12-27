@@ -1,6 +1,8 @@
 ---
 title: "Solid, Svelte and Preact bundle-size experiment"
 description: "I measured how much JavaScript different framework builds shipped while choosing what to use for this website."
+timelineSummary: >-
+  While choosing a framework for this site, I built Astro pages with more and more interactive Todo components. In my tests, Svelte shipped the least JavaScript with one component, but Preact took the lead with two. Solid overtook Svelte at three.
 year: 2023
 category: "Data & research"
 technologies: ["Solid", "Svelte", "Preact", "Astro", "TypeScript"]

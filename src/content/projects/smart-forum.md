@@ -1,8 +1,6 @@
 ---
 title: Smart Forum
 description: A Hack the Burgh team prototype for exploring room conditions and controls in a simulated building.
-timelineSummary: >-
-  An open window above a running radiator gave our hackathon team an idea. We built a dashboard for a simulated university building, and I worked on the interactive floor map and room controls.
 year: 2023
 category: Web apps
 technologies: [Next.js, TypeScript, tRPC, Prisma, Material UI]
