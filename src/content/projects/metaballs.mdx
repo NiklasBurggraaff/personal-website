@@ -1,0 +1,16 @@
+---
+title: Metaballs
+description: "A graphics sketch where moving shapes merge as they approach each other."
+year: 2021
+category: "Games & simulations"
+technologies: ["Java", "Processing"]
+repository: "https://gitlab.com/NiklasBurggraaff/metaballs"
+---
+
+import MetaballsDemo from "../../components/MetaballsDemo.astro";
+
+<MetaballsDemo />
+
+## Why I built it
+
+I remember seeing a video of someone making metaballs and wanting to try the effect myself. I built my version in Java with Processing. The browser demo uses the same idea: each ball contributes a field that falls off with distance. A pixel appears when the combined field passes a cutoff. Where two fields overlap, their shapes can join even while the centres are still apart.
