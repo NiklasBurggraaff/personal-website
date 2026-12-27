@@ -1,24 +1,49 @@
 ---
+import type { ComponentProps } from "astro/types";
+import Line from "../components/Line.astro";
+import NumberedLines from "../components/NumberedLines.astro";
 import Prose from "../components/Prose.astro";
 import { SITE_TITLE } from "../consts";
 import Layout from "./Layout.astro";
 
-type Props = {
-    title?: string;
-    subtitle?: string;
-    slug?: string;
-    description?: string;
+type Props = ComponentProps<typeof Layout> & {
+    title: string;
+    subtitle: string;
+    slug: string;
+    index?: boolean;
 };
 
-const { title, subtitle, slug, description = subtitle } = Astro.props;
+const { title, subtitle, slug, index = false, ...props } = Astro.props;
+const supertitle = await Astro.slots.render("supertitle");
+const Container = index ? "div" : "article";
+const timeline = Astro.slots.has("timeline");
 ---
 
-<Layout title={title && `${title} | ${SITE_TITLE}`} {description}>
-    {(title || subtitle) && (
-        <Prose class="mx-auto px-4 py-10 sm:px-8">
-            {title && <h1 transition:name={slug && `${slug}-title`}>{title}</h1>}
-            {subtitle && <p class="lead">{subtitle}</p>}
-        </Prose>
-    )}
-    <slot />
+<Layout title={`${title} | ${SITE_TITLE}`} description={subtitle} {...props}>
+    <Container class="mx-auto max-w-[56rem] px-3 pt-12 pb-16 sm:px-8">
+        <NumberedLines variant={timeline ? "timeline" : undefined}>
+            <header class="space-y-6 font-mono [overflow-wrap:anywhere]">
+                {supertitle?.trim() && <Line><Fragment set:html={supertitle} /></Line>}
+                <h1 class="text-4xl font-bold text-base-800 sm:text-5xl dark:text-base-200"
+                    transition:name={slug + "-title"}>
+                    <Line as="span" class="block">
+                        <span aria-hidden="true" class="text-blue">#</span> <slot name="title">{title}</slot>
+                    </Line>
+                </h1>
+                {subtitle && <Line as="p" active class="leading-7 sm:text-lg">{subtitle}</Line>}
+                {Astro.slots.has("metadata") && <Line class="text-sm"><slot name="metadata" /></Line>}
+            </header>
+            <slot name="timeline" />
+        </NumberedLines>
+        {!timeline && (
+            <div class="mt-10 sm:pl-[var(--editor-gutter)]">
+                {index ? <slot /> : (
+                    <Prose class="max-w-none border-t border-[var(--editor-rule)] pt-8">
+                        <slot />
+                    </Prose>
+                )}
+            </div>
+        )}
+    </Container>
+    <slot name="status" />
 </Layout>

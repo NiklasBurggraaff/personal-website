@@ -2,7 +2,7 @@
 import ProjectTimeline from "../../components/ProjectTimeline.astro";
 import LucideIcon from "../../components/LucideIcon.astro";
 import { FolderTree, Shapes, CodeXml } from "lucide";
-import Page from "../../layouts/IndexPage.astro";
+import Page from "../../layouts/Page.astro";
 import StatusLine from "../../components/StatusLine.astro";
 import { getProjects, projectPeriod } from "../../content/loadProjects";
 
@@ -12,8 +12,8 @@ const technologies = [...new Set(projects.flatMap(({ data }) => data.technologie
 const fieldClass = "bg-darker h-11 min-w-0 w-full border border-base-500/40 px-3 font-mono text-sm focus:border-blue";
 ---
 
-<Page title="Projects" subtitle="Software, experiments and research I’ve worked on." slug="projects">
-    <project-catalog class="block">
+<Page index title="Projects" subtitle="Software, experiments and research I’ve worked on." slug="projects">
+    <project-catalog slot="timeline" class="block pt-10">
         {projects.length ? (
             <>
                 <div data-filters hidden class="grid grid-cols-[minmax(0,1fr)_2.75rem_2.75rem] gap-2 sm:grid-cols-[minmax(0,1fr)_10rem_10rem] sm:gap-3">

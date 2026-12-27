@@ -1,4 +1,6 @@
 ---
+import Line from "./Line.astro";
+
 type Role = {
     role: string;
     tools?: string[];
@@ -17,16 +19,16 @@ const { roles } = Astro.props;
 <div class="space-y-4 print:space-y-1">
     {roles.map(({ role, tools, info, startDate, endDate }) => (
         <div class="print:break-inside-avoid">
-            <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+            <Line class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
                 <h4 class="!m-0">{role}</h4>
                 <span class="font-mono text-sm print:text-[9pt]">
                     {startDate && `${startDate} – `}{endDate}
                 </span>
-            </div>
+            </Line>
             {tools && (
-                <div class="mt-1 flex flex-wrap gap-x-3 gap-y-1 font-mono text-xs print:mt-0">
+                <Line class="mt-1 flex flex-wrap gap-x-3 gap-y-1 font-mono text-xs print:mt-0">
                     {tools.map((tool) => <span>{tool}</span>)}
-                </div>
+                </Line>
             )}
             {info && (
                 <ul class="!my-1 print:!my-0">

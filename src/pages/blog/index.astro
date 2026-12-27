@@ -1,5 +1,5 @@
 ---
-import Page from "../../layouts/IndexPage.astro";
+import Page from "../../layouts/Page.astro";
 import { getMainPosts } from "../../content/loadContent";
 import StatusLine from "../../components/StatusLine.astro";
 import { Newspaper } from "lucide";
@@ -9,7 +9,7 @@ const posts = (await getMainPosts()).sort(
 );
 ---
 
-<Page title="Blog" subtitle="Notes on software and things I’ve learned." slug="blog">
+<Page index title="Blog" subtitle="Notes on software and things I’ve learned." slug="blog">
     <ol class="font-mono">
         {posts.map(({ id, collection, data: { title, description, pubDate } }) => (
             <li>

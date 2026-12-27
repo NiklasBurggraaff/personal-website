@@ -120,6 +120,7 @@
 }
 
 :root {
+    --editor-gutter: clamp(3.75rem, 9vw, 5.5rem);
     --editor-rule: #9e9e9e4d;
 }
 
@@ -130,7 +131,7 @@
 .editor-row::after {
     content: "";
     position: absolute;
-    inset: auto 0 0 var(--row-inset, 0);
+    inset: auto 0 0 0;
     border-bottom: 1px solid var(--editor-rule);
 }
 
