@@ -70,6 +70,7 @@ const projects = defineCollection({
     schema: z.object({
         title: z.string(),
         description: z.string(),
+        timelineSummary: z.string().optional(),
         year: z.number().int(),
         endYear: z.number().int().optional(),
         category: z.enum(["Web apps", "Developer tools", "Data & research", "Games & simulations"]),

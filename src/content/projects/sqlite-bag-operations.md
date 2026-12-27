@@ -1,6 +1,8 @@
 ---
 title: Native support for bag operations in SQLite
 description: Dissertation research into duplicate-preserving set operations and their execution costs in SQLite.
+timelineSummary: >-
+  What happens when two query results have three copies of a row in one and two in the other? For my dissertation, I added INTERSECT ALL and EXCEPT ALL to SQLite so it could keep track of those extra copies.
 year: 2023
 endYear: 2024
 category: Data & research

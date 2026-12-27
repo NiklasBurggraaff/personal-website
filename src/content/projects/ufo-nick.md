@@ -1,6 +1,8 @@
 ---
 title: "UFO-Nick"
 description: "An iPhone game that turned a game I played in my head on car journeys into a UFO adventure."
+timelineSummary: >-
+  On car journeys I used to imagine dodging roadside poles. I turned that game into an iPhone app, learning Swift and drawing pixel-art planets along the way.
 year: 2016
 category: "Games & simulations"
 technologies: ["Swift", "SpriteKit", "Xcode"]
