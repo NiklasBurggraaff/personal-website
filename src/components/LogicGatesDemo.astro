@@ -1,0 +1,89 @@
+<logic-gates-demo class="not-prose block">
+    <p class="mb-3">Choose a gate and toggle its inputs to see how the output changes.</p>
+    <label class="inline-flex items-center gap-3">
+        Gate
+        <select class="rounded border border-lighter bg-lighter px-2 py-1" data-gate disabled>
+            <option>AND</option>
+            <option>OR</option>
+            <option>NOT</option>
+            <option>NAND</option>
+            <option>NOR</option>
+        </select>
+    </label>
+    <div class="mt-4 flex flex-wrap items-center gap-5 rounded-lg border border-lighter p-4">
+        <fieldset class="space-y-2">
+            <legend class="mb-2 font-semibold">Inputs</legend>
+            <label class="flex items-center gap-3">
+                <input type="checkbox" data-input-a disabled />
+                Input A
+                <span aria-hidden="true" class="font-mono" data-value-a>0</span>
+            </label>
+            <label class="flex items-center gap-3" data-input-b-row>
+                <input type="checkbox" data-input-b disabled />
+                Input B
+                <span aria-hidden="true" class="font-mono" data-value-b>0</span>
+            </label>
+        </fieldset>
+        <div class="rounded border border-lighter px-4 py-3 font-mono" data-gate-name aria-hidden="true">AND</div>
+        <div>
+            <p class="font-semibold">Output</p>
+            <output class="font-mono text-2xl" aria-label="Gate output">0</output>
+        </div>
+    </div>
+    <p class="mt-3" data-rule>AND returns 1 when both inputs are 1.</p>
+    <noscript><p>Enable JavaScript to try the gates.</p></noscript>
+</logic-gates-demo>
+
+<script>
+    const gates = {
+        AND: { evaluate: (a: boolean, b: boolean) => a && b, rule: "Both inputs must be 1." },
+        OR: { evaluate: (a: boolean, b: boolean) => a || b, rule: "At least one input must be 1." },
+        NOT: { evaluate: (a: boolean) => !a, rule: "The output is the opposite of input A." },
+        NAND: { evaluate: (a: boolean, b: boolean) => !(a && b), rule: "The output is 0 only when both inputs are 1." },
+        NOR: { evaluate: (a: boolean, b: boolean) => !(a || b), rule: "The output is 1 only when both inputs are 0." },
+    };
+
+    class LogicGatesDemo extends HTMLElement {
+        #listeners: AbortController | undefined;
+
+        connectedCallback() {
+            const select = this.querySelector<HTMLSelectElement>("[data-gate]");
+            const a = this.querySelector<HTMLInputElement>("[data-input-a]");
+            const b = this.querySelector<HTMLInputElement>("[data-input-b]");
+            const bRow = this.querySelector<HTMLElement>("[data-input-b-row]");
+            const aValue = this.querySelector("[data-value-a]");
+            const bValue = this.querySelector("[data-value-b]");
+            const name = this.querySelector("[data-gate-name]");
+            const output = this.querySelector("output");
+            const rule = this.querySelector("[data-rule]");
+            if (!select || !a || !b || !bRow || !aValue || !bValue || !name || !output || !rule) return;
+
+            this.#listeners = new AbortController();
+            const { signal } = this.#listeners;
+            select.disabled = a.disabled = b.disabled = false;
+
+            const render = () => {
+                const gate = select.value as keyof typeof gates;
+                const { evaluate, rule: description } = gates[gate];
+                bRow.classList.toggle("hidden", gate === "NOT");
+                b.disabled = gate === "NOT";
+                aValue.textContent = String(Number(a.checked));
+                bValue.textContent = String(Number(b.checked));
+                name.textContent = gate;
+                output.value = String(Number(evaluate(a.checked, b.checked)));
+                rule.textContent = description;
+            };
+
+            select.addEventListener("change", render, { signal });
+            a.addEventListener("change", render, { signal });
+            b.addEventListener("change", render, { signal });
+            render();
+        }
+
+        disconnectedCallback() {
+            this.#listeners?.abort();
+        }
+    }
+
+    customElements.define("logic-gates-demo", LogicGatesDemo);
+</script>
