@@ -38,7 +38,7 @@ const icons = new Map<string, IconNode>([
 <div data-timeline class="block mt-10">
     {[...years].map(([year, entries]) => (
         <section class="year">
-            <h2 class="sticky top-20 self-start text-blue font-mono text-xl font-bold tracking-tight sm:text-4xl">
+            <h2 class="self-start font-mono font-bold tracking-tight text-blue">
                 {year}
             </h2>
             <ul>
@@ -91,7 +91,35 @@ const icons = new Map<string, IconNode>([
         --year-gap: clamp(2rem, 6svh, 5rem);
         --inset: clamp(1.5rem, 5vw, 3rem);
         display: grid;
-        grid-template-columns: clamp(3.75rem, 14vw, 9rem) minmax(0, 1fr);
+        grid-template-columns: var(--gutter) minmax(0, 1fr);
+        margin-left: calc(-1 * var(--gutter));
+    }
+
+    /* Pin the active year in the line-number column as the timeline scrolls. */
+    @media screen {
+        .year h2 {
+            position: sticky;
+            top: 3rem;
+            width: var(--number-width);
+            text-align: right;
+            font-size: clamp(0.8125rem, 1.6vw, 1.125rem);
+            line-height: 2.5rem;
+        }
+
+        .year h2::before {
+            content: "";
+            position: absolute;
+            inset: -0.75rem -0.2rem;
+            z-index: -1;
+            background: #fff7ed;
+            mask-image: linear-gradient(transparent, black 20%, black 80%, transparent);
+        }
+
+        :global(.dark) .year h2::before { background: #24272b; }
+    }
+
+    @media print {
+        .year { margin-left: 0; }
     }
 
     ul {

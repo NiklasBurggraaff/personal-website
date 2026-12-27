@@ -42,27 +42,24 @@ const sections = [
 
             <nav aria-label="Explore">
                 {sections.map(({ title, href, icon, subtitle, description }, index) => (
-                    <div class="line">
-                        <span aria-hidden="true" class="number">{index + 13}</span>
-                        <a
-                            href={href}
-                            class="editor-row grid grid-cols-[1fr_auto] gap-x-3 gap-y-2 py-5 sm:grid-cols-[9rem_1fr_auto]"
-                        >
-                            <span class="flex items-center self-start gap-3 text-base-800 dark:text-base-200">
+                    <a href={href} class="editor-row block space-y-2 py-5">
+                        <span class="line">
+                            <span aria-hidden="true" class="number">{13 + index * 3}</span>
+                            <span class="flex items-center gap-3 text-base-800 dark:text-base-200">
                                 <LucideIcon icon={icon} class="size-5 text-blue" aria-hidden="true" />
                                 {title}
+                                <LucideIcon icon={ArrowUpRight} aria-hidden="true" class="ml-auto size-4 text-blue" />
                             </span>
-                            <span class="col-start-1 row-start-2 text-sm leading-relaxed sm:col-start-2 sm:row-start-1">
-                                <span class="block text-base-800 dark:text-base-200">{subtitle}</span>
-                                {description}
-                            </span>
-                            <LucideIcon
-                                icon={ArrowUpRight}
-                                aria-hidden="true"
-                                class="size-4 self-center text-blue"
-                            />
-                        </a>
-                    </div>
+                        </span>
+                        <span class="line">
+                            <span aria-hidden="true" class="number">{14 + index * 3}</span>
+                            <span class="text-sm text-base-800 dark:text-base-200">{subtitle}</span>
+                        </span>
+                        <span class="line">
+                            <span aria-hidden="true" class="number">{15 + index * 3}</span>
+                            <span class="text-sm leading-relaxed">{description}</span>
+                        </span>
+                    </a>
                 ))}
             </nav>
         </div>
@@ -106,7 +103,7 @@ const sections = [
         height: clamp(2rem, 5svh, 4rem);
     }
 
-    nav .number { align-self: start; margin-top: 1.25rem; }
+    nav .number { align-self: start; }
 
     p .number {
         align-self: start;

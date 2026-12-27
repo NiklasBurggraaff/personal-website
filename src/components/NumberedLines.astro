@@ -1,0 +1,85 @@
+---
+const hasHeader = Astro.slots.has("title");
+---
+
+<div class="mx-auto max-w-[56rem] px-3 pb-16 sm:px-8 print:contents" class:list={[hasHeader ? "pt-12" : "pt-4"]}>
+    <div class="buffer">
+        {hasHeader && (
+            <>
+                <div class="relative">
+                    <span class="number top-1/2 -translate-y-1/2" aria-hidden="true">1</span>
+                    <slot name="title" />
+                </div>
+                <div class="relative mt-6">
+                    <span class="number top-0 text-blue" aria-hidden="true">2</span>
+                    <slot name="subtitle" />
+                </div>
+            </>
+        )}
+        <numbered-lines class:list={["relative flow-root", hasHeader && "pt-10"]} data-start={hasHeader ? 3 : 1}>
+            <span class="number top-0 whitespace-pre" aria-hidden="true"></span>
+            <slot />
+        </numbered-lines>
+    </div>
+</div>
+
+<style>
+    .buffer {
+        --gutter: clamp(3.75rem, 9vw, 5.5rem);
+        --number-width: calc(var(--gutter) * 0.65 - 0.4rem);
+        padding-left: var(--gutter);
+        background: linear-gradient(#9e9e9e40, #9e9e9e40) calc(var(--gutter) * 0.65) 0 / 1px 100% no-repeat;
+    }
+
+    .number {
+        position: absolute;
+        left: calc(-1 * var(--gutter));
+        width: var(--number-width);
+        text-align: right;
+        font-family: var(--font-jetbrains-mono), monospace;
+        font-size: clamp(0.75rem, 1.5vw, 0.875rem);
+        font-weight: 400;
+        line-height: 1.75rem;
+        user-select: none;
+        pointer-events: none;
+    }
+
+    .number:not(.text-blue) {
+        color: #767676;
+    }
+
+    :global(.dark) .number:not(.text-blue) {
+        color: #9e9e9e;
+    }
+
+    numbered-lines .number {
+        line-height: 2.5rem;
+    }
+
+    @media print {
+        .buffer { padding: 0; background: none; }
+        .number { display: none; }
+    }
+</style>
+
+<script>
+    class NumberedLines extends HTMLElement {
+        // Only measure the content. The absolute gutter never changes its height.
+        private observer = new ResizeObserver(([entry]) => {
+            const gutter = this.querySelector(".number")!;
+            const step = parseFloat(getComputedStyle(gutter).lineHeight);
+            const count = Math.floor(entry.borderBoxSize[0].blockSize / step);
+            gutter.textContent = Array.from({ length: count }, (_, i) => i + Number(this.dataset.start)).join("\n");
+        });
+
+        connectedCallback() {
+            this.observer.observe(this, { box: "border-box" });
+        }
+
+        disconnectedCallback() {
+            this.observer.disconnect();
+        }
+    }
+
+    customElements.define("numbered-lines", NumberedLines);
+</script>
