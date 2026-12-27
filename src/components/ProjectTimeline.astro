@@ -1,12 +1,20 @@
 ---
 import type { CollectionEntry } from "astro:content";
-import { ArrowDown, ArrowUp, ArrowRight, Braces, ChartLine, Gamepad2, PanelsTopLeft } from "lucide";
+import { ArrowRight, Braces, ChartLine, Gamepad2, PanelsTopLeft } from "lucide";
 import LucideIcon from "./LucideIcon.astro";
 import { projectPeriod } from "../content/loadProjects";
 
 type Props = { projects: CollectionEntry<"projects">[] };
 const { projects } = Astro.props;
-const years = Map.groupBy(projects, ({ data }) => data.endYear ?? data.year);
+const years = Map.groupBy(
+    projects.map(({ id, data }, index) => ({
+        id,
+        data,
+        afterFeature: Boolean(projects[index - 1]?.data.timelineSummary),
+        beforeFeature: Boolean(projects[index + 1]?.data.timelineSummary),
+    })),
+    ({ data }) => data.endYear ?? data.year,
+);
 const icons = {
     "Data & research": ChartLine,
     "Developer tools": Braces,
@@ -15,28 +23,17 @@ const icons = {
 };
 ---
 
-<project-timeline data-timeline class="block mx-auto mt-16 max-w-3xl">
+<div data-timeline class="block mx-auto mt-16 max-w-3xl">
     {[...years].map(([year, entries]) => (
         <section class="year">
             <h2 class="sticky top-20 self-start font-mono text-xl font-bold tracking-tight sm:text-4xl">
                 {year}
             </h2>
             <ul>
-                {entries.map((project) => {
-                    const { id, data } = project;
-                    const index = projects.indexOf(project);
-                    const previous = data.timelineSummary && projects[index - 1];
-                    const next = data.timelineSummary && projects[index + 1];
-                    return (
-                        <li class:list={["entry", { featured: data.timelineSummary }]}>
-                            {previous && (
-                                <a class="neighbor previous bg-neutral" href={`/projects/${previous.id}/`}>
-                                    <LucideIcon icon={ArrowUp} class="size-4 shrink-0" aria-hidden="true" />
-                                    <span class="sr-only">Previous project</span>
-                                    <span class="truncate">{previous.data.title}</span>
-                                </a>
-                            )}
-                            <div class="content">
+                {entries.map(({ id, data, beforeFeature, afterFeature }) => (
+                    <li class:list={["entry", { featured: data.timelineSummary, beforeFeature, afterFeature }]}>
+                        <div class="track">
+                            <div class="heading bg-neutral">
                                 <span class="marker bg-neutral" aria-hidden="true">
                                     {data.timelineSummary && <LucideIcon icon={icons[data.category]} class="size-4" />}
                                 </span>
@@ -52,22 +49,15 @@ const icons = {
                                             class="size-4 shrink-0 opacity-60 group-hover:opacity-100 motion-safe:transition-transform motion-safe:group-hover:translate-x-1" />
                                     </a>
                                 </h3>
-                                {data.timelineSummary && <p class="mt-4 max-w-prose leading-relaxed">{data.timelineSummary}</p>}
                             </div>
-                            {next && (
-                                <a class="neighbor next bg-neutral" href={`/projects/${next.id}/`}>
-                                    <LucideIcon icon={ArrowDown} class="size-4 shrink-0" aria-hidden="true" />
-                                    <span class="sr-only">Next project</span>
-                                    <span class="truncate">{next.data.title}</span>
-                                </a>
-                            )}
-                        </li>
-                    );
-                })}
+                            {data.timelineSummary && <p class="mt-4 max-w-prose leading-relaxed">{data.timelineSummary}</p>}
+                        </div>
+                    </li>
+                ))}
             </ul>
         </section>
     ))}
-</project-timeline>
+</div>
 
 <style>
     [hidden] { display: none; }
@@ -106,8 +96,7 @@ const icons = {
 
     .featured { --space: clamp(3rem, 9svh, 7rem); }
     .entry:first-child { padding-top: 0.5rem; }
-    .content { position: relative; }
-    .neighbor { display: none; }
+    .heading { position: relative; }
 
     .entry + .entry {
         border-top: 1px solid color-mix(in srgb, currentColor 15%, transparent);
@@ -133,7 +122,7 @@ const icons = {
         border-color: var(--color-primary, #61a3e6);
     }
 
-    .content:focus-within .marker, .content:hover .marker {
+    .heading:focus-within .marker, .heading:hover .marker {
         background: #61a3e6;
         border-color: #61a3e6;
         color: #181b1f;
@@ -151,106 +140,37 @@ const icons = {
         }
 
         @media (min-height: 32rem) {
-            project-timeline[enhanced] .featured {
-                display: flex;
-                flex-direction: column;
-                min-height: 120svh;
-                padding-block: 0;
+            .entry {
+                --reach: 50svh;
+                display: flow-root;
             }
 
-            /* Share the transition space between consecutive features. */
-            project-timeline[enhanced] .featured + .featured {
-                margin-top: -25svh;
-                border-top: 0;
-            }
+            /* Reserve one shared gap between a feature and each neighbor. */
+            .entry.featured { padding-block: calc(var(--reach) + 1.5rem); }
+            .featured.afterFeature, .year:first-child .entry:first-child { padding-top: 0.5rem; }
+            .year:last-child .entry:last-child { padding-bottom: 24svh; }
+            .entry:is(.featured, .afterFeature) { border-top: 0; }
 
-            project-timeline[enhanced] .featured:has(.content:first-child, .content:last-child) {
-                min-height: 85svh;
-            }
+            /* Extend the sticky containing block into the gap without moving
+               the heading's normal position or adding to the page height. */
+            .track { pointer-events: none; }
+            .track > * { pointer-events: auto; }
+            .track::before, .track::after { display: block; height: var(--reach); }
+            .beforeFeature .track { margin-bottom: calc(-1 * var(--reach)); }
+            .beforeFeature .track::after { content: ""; }
+            .afterFeature .track { margin-top: calc(-1 * var(--reach)); }
+            .afterFeature .track::before { content: ""; }
 
-            .featured .content {
-                margin-block: auto;
-                scroll-margin-block: 8rem;
-            }
-
-            .featured .content:first-child { margin-top: 0.5rem; }
-            .featured .content:last-child { margin-bottom: 1rem; }
-
-            .neighbor {
+            .beforeFeature .heading, .afterFeature .heading {
                 position: sticky;
                 z-index: 1;
-                align-items: center;
-                gap: 0.75rem;
-                padding-block: 1rem;
-                font: 500 0.875rem/1.5 var(--font-jetbrains-mono), monospace;
-                visibility: hidden;
-                opacity: 0;
-                transition: opacity 200ms ease, visibility 200ms;
+                padding-block: 0.75rem;
+                scroll-margin-block: 5rem;
             }
 
-            project-timeline[enhanced] .neighbor { display: flex; }
-
-            .previous {
-                top: 3rem;
-                border-bottom: 1px solid color-mix(in srgb, currentColor 20%, transparent);
-            }
-
-            .next {
-                bottom: 1.5rem;
-                border-top: 1px solid color-mix(in srgb, currentColor 20%, transparent);
-            }
-
-            .featured.active .neighbor, .neighbor:focus-visible {
-                visibility: visible;
-                opacity: 1;
-            }
-
-            .neighbor:hover { text-decoration: underline; }
+            .beforeFeature .heading { top: 3rem; }
+            .afterFeature .heading { bottom: 2rem; }
+            .entry:is(.beforeFeature, .afterFeature) .marker { margin-top: 0.75rem; }
         }
-
-        @supports (animation-timeline: view()) {
-            .content {
-                animation: arrive ease-out both;
-                animation-timeline: view();
-                animation-range: entry 0% cover 30%;
-            }
-        }
-    }
-
-    @keyframes arrive {
-        from { opacity: 0.45; translate: 0 1.5rem; }
-        to { opacity: 1; translate: 0 0; }
     }
 </style>
-
-<script>
-    class ProjectTimeline extends HTMLElement {
-        private observer?: IntersectionObserver;
-
-        connectedCallback() {
-            this.setAttribute("enhanced", "");
-            this.observeFeatures();
-            window.addEventListener("resize", this.observeFeatures);
-        }
-
-        disconnectedCallback() {
-            this.observer?.disconnect();
-            window.removeEventListener("resize", this.observeFeatures);
-        }
-
-        // Show neighbors only while the featured text crosses the middle of the viewport.
-        private observeFeatures = () => {
-            this.observer?.disconnect();
-            const inset = Math.round(window.innerHeight * 0.23);
-            const observer = new IntersectionObserver((entries) => {
-                for (const entry of entries) {
-                    entry.target.parentElement?.classList.toggle("active", entry.isIntersecting);
-                }
-            }, { rootMargin: `-${inset}px 0px` });
-            this.observer = observer;
-            this.querySelectorAll(".featured .content").forEach((content) => observer.observe(content));
-        };
-    }
-
-    customElements.define("project-timeline", ProjectTimeline);
-</script>
