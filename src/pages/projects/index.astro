@@ -1,6 +1,7 @@
 ---
 import ProjectTimeline from "../../components/ProjectTimeline.astro";
-import { FolderTree } from "lucide";
+import LucideIcon from "../../components/LucideIcon.astro";
+import { FolderTree, Shapes, CodeXml } from "lucide";
 import Page from "../../layouts/Page.astro";
 import StatusLine from "../../components/StatusLine.astro";
 import { getProjects, projectPeriod } from "../../content/loadProjects";
@@ -8,34 +9,36 @@ import { getProjects, projectPeriod } from "../../content/loadProjects";
 const projects = await getProjects();
 const categories = [...new Set(projects.map(({ data }) => data.category))].sort();
 const technologies = [...new Set(projects.flatMap(({ data }) => data.technologies))].sort();
-const fieldClass = "bg-lighter w-full rounded-lg border border-lighter px-3 py-2";
+const fieldClass = "bg-lighter h-11 min-w-0 w-full rounded-lg border border-lighter px-3";
 ---
 
 <Page title="Projects" subtitle="Software, experiments and research I’ve worked on." slug="projects">
     <project-catalog class="mx-auto block max-w-5xl px-4 pb-16 sm:px-8">
         {projects.length ? (
             <>
-                <div data-filters hidden class="mb-6 grid gap-4 sm:grid-cols-4">
-                    <label class="flex flex-col gap-1 sm:col-span-2">
-                        <span class="text-sm font-semibold">Search projects</span>
-                        <input data-search class={fieldClass} type="search" placeholder="Name, topic or year" />
+                <div data-filters hidden class="mx-auto grid max-w-3xl grid-cols-[minmax(0,1fr)_2.75rem_2.75rem] gap-2 sm:grid-cols-[minmax(0,1fr)_11rem_11rem] sm:gap-3">
+                    <label class="min-w-0">
+                        <span class="sr-only">Search projects</span>
+                        <input data-search class={fieldClass} type="search" placeholder="Search projects" />
                     </label>
-                    <label class="flex flex-col gap-1">
-                        <span class="text-sm font-semibold">Category</span>
+                    <label class="filter relative" title="Category">
+                        <span class="sr-only">Category</span>
+                        <LucideIcon icon={Shapes} class="pointer-events-none absolute inset-0 z-10 m-auto size-5 sm:hidden" aria-hidden="true" />
                         <select data-category-filter class={fieldClass}>
                             <option value="">All categories</option>
                             {categories.map((category) => <option>{category}</option>)}
                         </select>
                     </label>
-                    <label class="flex flex-col gap-1">
-                        <span class="text-sm font-semibold">Technology</span>
+                    <label class="filter relative" title="Technology">
+                        <span class="sr-only">Technology</span>
+                        <LucideIcon icon={CodeXml} class="pointer-events-none absolute inset-0 z-10 m-auto size-5 sm:hidden" aria-hidden="true" />
                         <select data-technology-filter class={fieldClass}>
                             <option value="">All technologies</option>
                             {technologies.map((technology) => <option>{technology}</option>)}
                         </select>
                     </label>
                 </div>
-                <div data-summary hidden class="mb-4 flex flex-wrap items-center justify-between gap-2 text-sm">
+                <div data-summary hidden class="my-4 flex flex-wrap items-center justify-between gap-2 text-sm">
                     <p data-result-count role="status" aria-atomic="true"></p>
                     <button data-reset type="button" class="underline underline-offset-4">Clear filters</button>
                 </div>
@@ -72,6 +75,25 @@ const fieldClass = "bg-lighter w-full rounded-lg border border-lighter px-3 py-2
 </Page>
 
 <style>
+    @media (width < 40rem) {
+        [data-filters] {
+            width: calc(100vw - 2rem);
+            margin-inline: 0;
+        }
+
+        .filter select {
+            appearance: none;
+            color: transparent;
+            cursor: pointer;
+        }
+
+        .filter option { color: CanvasText; }
+        .filter:has(option:checked:not([value=""])) select {
+            border-color: #61a3e6;
+            border-width: 2px;
+        }
+    }
+
     [hidden] {
         display: none !important;
     }
