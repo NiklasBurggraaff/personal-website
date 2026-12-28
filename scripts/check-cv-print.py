@@ -62,8 +62,9 @@ def main():
         numbers = []
 
         def collect_numbers(value, _cm, tm, _font, _size):
-            if tm[4] < 20 and value.strip().isdigit():
-                numbers.append(int(value.strip()))
+            digits = "".join(value.split())
+            if tm[4] < 20 and digits.isdigit():
+                numbers.append(int(digits))
 
         text = "".join(page.extract_text(visitor_text=collect_numbers).split())
         if "UFO-Nick" not in text or "DownloadCV" in text:
