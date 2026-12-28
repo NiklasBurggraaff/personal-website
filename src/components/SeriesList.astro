@@ -1,4 +1,6 @@
 ---
+import BlogEntry from "./BlogEntry.astro";
+import Line from "./Line.astro";
 import type { SeriesMain } from "../content.config";
 import { getSeriesEntries } from "../content/loadContent";
 
@@ -35,36 +37,10 @@ const groupedEntries = entries.reduce(
 {
     Object.entries(groupedEntries).map(([group, entries]) => (
         <div>
-            <h2>{group}</h2>
-            <ol class="flex flex-col gap-2 px-0 not-prose">
+            <Line as="h2">{group}</Line>
+            <ol class="not-prose">
                 {entries.map(({ id: slug, data: { index, title, description } }) => (
-                    <li
-                        class="flex-1 flex group
-                        transition-transform hover:rotate-1 hover:scale-105
-                        motion-reduce:transition-none motion-reduce:group-hover:transform-none"
-                    >
-                        <div class="py-4 pr-2 border-lighter">
-                            <span class="font-mono top-0 text-xl text-base-500 md:text-2xl group-hover:brightness-125 group-hover:brightness-125 group-hover:shadow-lg group-hover:text-inherit">
-                                [{index}]
-                            </span>
-                        </div>
-                        <a
-                            href={"/blog/" + slug}
-                            class="flex-1 bg-lighter rounded-xl shadow-xs z-10 p-4 gap-4 !no-underline print:shadow-none"
-                        >
-                            <h5
-                                class="text-xl before:content-['#_'] md:text-2xl
-                                    font-mono
-                                    transition-colors group-hover:text-primary
-                                    motion-reduce:group-hover:transform-none"
-                                transition:name={`${slug}-title`}
-                            >
-                                {title}
-                            </h5>
-                            <div class="pt-2" />
-                            <p class="prose">{description}</p>
-                        </a>
-                    </li>
+                    <BlogEntry {slug} {index} {title} {description} />
                 ))}
             </ol>
         </div>

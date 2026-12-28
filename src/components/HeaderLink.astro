@@ -24,6 +24,6 @@ const isActive = href === pathname || href === "/" + subpath?.[0];
     ]}
     {...props}
 >
-    {icon && <LucideIcon icon={icon} class="h-5 w-5" />}
+    {icon && <LucideIcon icon={icon} class={href === "/" ? "size-5" : "size-5 max-[360px]:hidden"} />}
     <slot />
 </a>

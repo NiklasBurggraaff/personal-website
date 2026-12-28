@@ -1,0 +1,24 @@
+---
+type Props = { class?: string };
+const { class: className } = Astro.props;
+---
+
+<div class:list={["buffer", className]}>
+    <slot />
+</div>
+
+<style>
+    .buffer {
+        counter-reset: editor-line;
+        --gutter: var(--editor-gutter);
+        --rail-offset: calc(var(--gutter) * 0.35);
+        --label-gap: 1.25rem;
+        --number-width: calc(var(--gutter) - var(--rail-offset) - var(--label-gap));
+        padding-left: var(--gutter);
+        background: linear-gradient(#9e9e9e40, #9e9e9e40) calc(var(--gutter) - var(--rail-offset) - 0.5px) 0 / 1px 100% no-repeat;
+    }
+
+    @media print {
+        .buffer { padding-left: 0; background: none; }
+    }
+</style>

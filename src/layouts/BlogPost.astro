@@ -1,8 +1,7 @@
 ---
 import type { ComponentProps } from "astro/types";
 import Layout from "./Layout.astro";
-import Prose from "../components/Prose.astro";
-import { SITE_TITLE } from "../consts";
+import Page from "./Page.astro";
 import StatusLine from "../components/StatusLine.astro";
 import { Newspaper } from "lucide";
 
@@ -16,39 +15,17 @@ type Props = {
 const { slug, title, description, pubDate, ...props } = Astro.props;
 ---
 
-<Layout {...props} title={`${title} | ${SITE_TITLE}`} {description}>
-    <article>
-        <Prose class="mx-auto px-8 pb-16 pt-32 print:py-16 md:pt-48">
-            <slot name="supertitle" />
-            <h1 transition:name={`${slug}-title`} set:html={title}></h1>
-            {description && <p class="lead">{description}</p>}
-            <div>
-                <div>By Niklas Burggraaff</div>
-                {
-                    pubDate && (
-                        <div class="text-[0.8em] text-base-500">
-                            <time datetime={pubDate.toISOString()}>
-                                {new Date(pubDate).toLocaleDateString(undefined, {
-                                    day: "numeric",
-                                    month: "short",
-                                    year: "numeric",
-                                })}
-                            </time>
-                        </div>
-                    )
-                }
-            </div>
-
-            <hr class="border-t-2" />
-
-            <slot />
-        </Prose>
-    </article>
-    <StatusLine
-        mode="insert"
-        section="Blog"
-        sectionIcon={Newspaper}
-        pageTitle={title}
-        headings={[]}
-    />
-</Layout>
+<Page {...props} {slug} {title} subtitle={description}>
+    <span slot="title" set:html={title} />
+    <slot name="supertitle" slot="supertitle" />
+    <div slot="metadata" class="flex flex-wrap items-baseline gap-x-6">
+        <span>By Niklas Burggraaff</span>
+        {pubDate && (
+            <time datetime={pubDate.toISOString()}>
+                {pubDate.toLocaleDateString("en-GB", { dateStyle: "medium" })}
+            </time>
+        )}
+    </div>
+    <slot />
+    <StatusLine slot="status" mode="insert" section="Blog" sectionIcon={Newspaper} pageTitle={title} />
+</Page>

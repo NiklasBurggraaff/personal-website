@@ -1,0 +1,40 @@
+---
+import { ArrowRight, Library } from "lucide";
+import Line from "./Line.astro";
+import LucideIcon from "./LucideIcon.astro";
+
+type Props = {
+    slug: string;
+    title: string;
+    description: string;
+    index?: number;
+    series?: boolean;
+    pubDate?: Date;
+};
+
+const { slug, title, description, index, series, pubDate } = Astro.props;
+const Heading = index === undefined ? "h2" : "h3";
+---
+
+<li>
+    <a href={`/blog/${slug}/`} class="editor-row group block space-y-2 py-5">
+        <Line icon={series ? Library : "square"} class="flex items-baseline gap-3 font-mono text-xl leading-8 text-base-800 dark:text-base-200">
+            {index !== undefined && <span class="text-base text-blue">[{index}]</span>}
+            <Heading
+                class="min-w-0 flex-1 underline-offset-4 group-hover:underline group-focus-visible:underline [overflow-wrap:anywhere]"
+                transition:name={`${slug}-title`}
+                set:html={title}
+            />
+            <LucideIcon icon={ArrowRight} aria-hidden="true" class="size-4 shrink-0" />
+        </Line>
+        {pubDate && (
+            <Line class="font-mono text-sm">
+                <time datetime={pubDate.toISOString()}>
+                    {pubDate.toLocaleDateString("en-GB", { dateStyle: "medium" })}
+                </time>
+                {series && <span class="ml-4 text-blue">[series]</span>}
+            </Line>
+        )}
+        <Line as="p" class="font-body text-base leading-relaxed">{description}</Line>
+    </a>
+</li>

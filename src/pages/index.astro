@@ -1,94 +1,58 @@
 ---
-import { Image } from "astro:assets";
-import { Home } from "lucide";
-import HomeCard from "../components/HomeCard.astro";
+import { ArrowUpRight, FileText, FolderTree, Home, Newspaper } from "lucide";
+import LucideIcon from "../components/LucideIcon.astro";
+import StatusLine from "../components/StatusLine.astro";
 import Surname from "../components/Surname.svelte";
+import Line from "../components/Line.astro";
+import NumberedLines from "../components/NumberedLines.astro";
 import Layout from "../layouts/Layout.astro";
 
-import redBull from "../../public/red-bull.png";
-import StatusLine from "../components/StatusLine.astro";
+const sections = [
+    { title: "Blog", href: "/blog/", icon: Newspaper, subtitle: "Check it out", description: "I sometimes like to write about what I learn to share with others!" },
+    { title: "Projects", href: "/projects/", icon: FolderTree, subtitle: "Some showcases", description: "These are projects that would be a shame not to share." },
+    { title: "CV", href: "/cv/", icon: FileText, subtitle: "Where do I work?", description: "Experience throughout my education and career." },
+];
 ---
 
 <Layout>
-    <div
-        class="relative flex w-full flex-col items-center justify-center px-4 py-24 md:px-8 min-h-[calc(100svh-10rem)] print:min-h-fit"
-    >
-        <div
-            class="flex flex-col gap-y-4 pb-4 sm:gap-y-5 sm:pb-5 md:gap-y-8 md:pb-8 font-mono text-4xl text-base-500 xs:text-5xl sm:text-6xl md:text-7xl lg:text-8xl"
-        >
-            <div
-                class="flex items-center before:content-['0'] before:mr-[1em] sm:before:mr-[1.5em] before:text-4xl before:sm:text-5xl before:md:text-6xl before:lg:text-7xl before:invisible"
-            >
-                <span
-                    class="font-mono text-base-400 dark:text-base-600 text-base xs:text-xl sm:text-2xl md:text-3xl lg:text-4xl"
-                    >// Curious Software Dev</span
-                >
-            </div>
-            <div
-                class="flex items-center before:content-['1'] before:mr-[1em] sm:before:mr-[1.5em] before:text-4xl before:sm:text-5xl before:md:text-6xl before:lg:text-7xl before:text-base-400 before:dark:text-base-600"
-            >
-                <span>Niklas</span>
-            </div>
-            <div
-                class="flex items-center before:content-['2'] before:mr-[1em] sm:before:mr-[1.5em] before:text-4xl before:sm:text-5xl before:md:text-6xl before:lg:text-7xl before:text-base-800 before:dark:text-base-200"
-            >
-                <Surname client:load />
-            </div>
-        </div>
+    <!-- Keep size containment outside the line counter so it continues past the heading. -->
+    <div class="editor-frame @container flex grow items-center justify-center pt-16 pb-12 sm:pt-24 sm:pb-16">
+        <NumberedLines class="home w-full font-mono text-sm sm:text-base">
+            <h1 class="text-base-800 dark:text-base-200">
+                <Line as="span" class="block">Niklas</Line>
+                <Line as="span" class="block" selected><Surname client:load /></Line>
+            </h1>
+
+            {Array.from({ length: 5 }, () => <Line class="blank" />)}
+            <Line as="p" class="max-w-[54ch] text-pretty leading-relaxed sm:text-lg">
+                I’m a systems engineer at Red Bull Technology. I build software for wind tunnel
+                testing and write about what I learn along the way.
+            </Line>
+            {Array.from({ length: 4 }, () => <Line class="blank" />)}
+
+            <nav aria-label="Explore">
+                {sections.map(({ title, href, icon, subtitle, description }) => (
+                    <a href={href} class="editor-row block space-y-2 py-5">
+                        <Line class="flex items-center gap-3 text-base-800 dark:text-base-200">
+                            <LucideIcon icon={icon} class="size-5 text-blue" aria-hidden="true" />
+                            {title}
+                            <LucideIcon icon={ArrowUpRight} aria-hidden="true" class="ml-auto size-4 text-blue" />
+                        </Line>
+                        <Line class="text-sm text-base-800 dark:text-base-200">{subtitle}</Line>
+                        <Line class="text-sm leading-relaxed">{description}</Line>
+                    </a>
+                ))}
+            </nav>
+        </NumberedLines>
     </div>
-
-    <div class="px-6 xs:px-16 sm:px-32">
-        <section class="mx-auto flex max-w-7xl flex-col xs:flex-row flex-wrap justify-center gap-8">
-            <script>
-                // Do not animate home cards after transition
-                document.addEventListener("astro:after-swap", () => {
-                    const homeCards = document.querySelectorAll(".home-card");
-
-                    homeCards.forEach((card) => {
-                        card.classList.remove("home-card");
-                    });
-                });
-            </script>
-            <HomeCard href="blog" title="Blog" description={"Check it out"} index={0}>
-                <p class="text-pretty">
-                    I sometimes like to write about what I learn to share with others!
-                </p>
-                <!-- <p>I write about things to learn and share this with other people!</p> -->
-            </HomeCard>
-            <HomeCard href="projects" title="Projects" description={"Some showcases"} index={1}>
-                <p>These are projects that would be a shame not to share.</p>
-            </HomeCard>
-            <HomeCard
-                href="cv"
-                title="CV"
-                description={"Where do I work?"}
-                index={2}
-                class="relative"
-            >
-                <p>Experience throughout my education and career.</p>
-                <div
-                    class="absolute right-0 top-0 h-fit w-fit not-prose group-hover:block print:hidden"
-                    aria-hidden="true"
-                >
-                    <div
-                        class="bg-lighter prose shadow-xs print:shadow-none
-                        absolute z-10 rounded-3xl inset-0"
-                    >
-                    </div>
-                    <Image
-                        src={redBull}
-                        alt="Red Bull Racing logo"
-                        width={128}
-                        height={30}
-                        class="group-hover:rotate-12 group-hover:-translate-y-16 transition-transform m-6 pointer-events-none"
-                        loading="lazy"
-                    />
-                </div>
-            </HomeCard>
-        </section>
-    </div>
-
-    <div class="py-4"></div>
-
     <StatusLine mode="normal" section="Home" sectionIcon={Home} />
 </Layout>
+
+<style>
+    h1 {
+        font-size: min(12vw, (100cqi - var(--gutter)) * 0.15, 6rem);
+        line-height: 1.2;
+    }
+
+    :global(.home .blank) { height: clamp(2rem, 5svh, 4rem); }
+</style>
