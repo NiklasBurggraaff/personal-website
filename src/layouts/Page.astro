@@ -21,7 +21,7 @@ const timeline = Astro.slots.has("timeline");
 
 <Layout title={`${title} | ${SITE_TITLE}`} description={subtitle} {...props}>
     <Container class="editor-frame pt-12 pb-16">
-        <NumberedLines>
+        <NumberedLines class={!index && !timeline ? "reading-buffer" : undefined}>
             <header class="space-y-6 font-mono [overflow-wrap:anywhere]">
                 {supertitle?.trim() && <Line><Fragment set:html={supertitle} /></Line>}
                 <h1 class="text-4xl font-bold text-base-800 sm:text-5xl dark:text-base-200"

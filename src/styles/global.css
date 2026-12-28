@@ -167,7 +167,7 @@
 }
 
 /* Markdown blocks share the header counter. Keep nested demo controls unnumbered. */
-@media screen {
+@media screen and (width >= 40rem) {
     .numbered-prose > :is(h1, h2, h3, h4, p, ul, ol, blockquote, pre, details, .not-prose, .media-row) {
         position: relative;
         counter-increment: editor-line;
@@ -188,6 +188,13 @@
 
     .dark .numbered-prose > :where(*)::after { color: #9e9e9e; }
     .numbered-prose > :is(:focus-within, :target)::after { color: #61a3e6; }
+}
+
+@media screen {
     .numbered-prose > pre { overflow: visible; }
     .numbered-prose > pre > code { display: block; overflow-x: auto; }
+}
+
+@media screen and (width < 40rem) {
+    .reading-buffer .numbered-prose .editor-line > .gutter { display: none; }
 }

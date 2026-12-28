@@ -14,8 +14,24 @@ const { class: className } = Astro.props;
         --rail-offset: calc(var(--gutter) * 0.35);
         --label-gap: 1.25rem;
         --number-width: calc(var(--gutter) - var(--rail-offset) - var(--label-gap));
+        --gutter-rail: linear-gradient(#9e9e9e40, #9e9e9e40) calc(var(--gutter) - var(--rail-offset) - 0.5px) 0 / 1px 100% no-repeat;
         padding-left: var(--gutter);
-        background: linear-gradient(#9e9e9e40, #9e9e9e40) calc(var(--gutter) - var(--rail-offset) - 0.5px) 0 / 1px 100% no-repeat;
+        background: var(--gutter-rail);
+    }
+
+    @media screen and (width < 40rem) {
+        .buffer.reading-buffer {
+            --gutter: 2rem;
+            --rail-offset: 0.5rem;
+            --label-gap: 0.4rem;
+            padding-left: 0;
+            background: none;
+        }
+
+        .buffer.reading-buffer > :global(header) {
+            padding-left: var(--gutter);
+            background: var(--gutter-rail);
+        }
     }
 
     @media print {
