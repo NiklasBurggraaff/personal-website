@@ -4,6 +4,7 @@ const { class: className } = Astro.props;
 ---
 
 <div class:list={["buffer", className]}>
+    <span class="rail" aria-hidden="true" transition:name="editor-rail" transition:animate="fade"></span>
     <slot />
 </div>
 
@@ -14,9 +15,17 @@ const { class: className } = Astro.props;
         --rail-offset: calc(var(--gutter) * 0.35);
         --label-gap: 1.25rem;
         --number-width: calc(var(--gutter) - var(--rail-offset) - var(--label-gap));
-        --gutter-rail: linear-gradient(#9e9e9e40, #9e9e9e40) calc(var(--gutter) - var(--rail-offset) - 0.5px) 0 / 1px 100% no-repeat;
+        position: relative;
         padding-left: var(--gutter);
-        background: var(--gutter-rail);
+    }
+
+    .rail {
+        position: absolute;
+        inset-block: 0;
+        left: calc(var(--gutter) - var(--rail-offset) - 0.5px);
+        width: 1px;
+        background: #9e9e9e40;
+        pointer-events: none;
     }
 
     @media screen and (width < 40rem) {
@@ -24,17 +33,20 @@ const { class: className } = Astro.props;
             --gutter: 2rem;
             --rail-offset: 0.5rem;
             --label-gap: 0.4rem;
+            display: grid;
+            grid-template-columns: minmax(0, 1fr);
             padding-left: 0;
-            background: none;
         }
+
+        .buffer.reading-buffer > .rail { grid-row: 1 / 2; }
 
         .buffer.reading-buffer > :global(header) {
             padding-left: var(--gutter);
-            background: var(--gutter-rail);
         }
     }
 
     @media print {
-        .buffer { padding-left: 0; background: none; }
+        .buffer { padding-left: 0; }
+        .rail { display: none; }
     }
 </style>

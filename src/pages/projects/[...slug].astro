@@ -3,7 +3,7 @@ import { render } from "astro:content";
 import { FolderTree } from "lucide";
 import Page from "../../layouts/Page.astro";
 import StatusLine from "../../components/StatusLine.astro";
-import { getProjects, projectPeriod } from "../../content/loadProjects";
+import { getProjects } from "../../content/loadProjects";
 
 export async function getStaticPaths() {
     return (await getProjects()).map((project) => ({
@@ -13,7 +13,8 @@ export async function getStaticPaths() {
 }
 
 const { project } = Astro.props;
-const { title, description, category, technologies, demo, repository } = project.data;
+const { title, description, category, technologies, demo, repository, year, endYear } = project.data;
+const timelineYear = endYear ?? year;
 const { Content } = await render(project);
 
 const embeddableDemoOrigins = new Set([
@@ -26,7 +27,9 @@ const embeddedDemo = demo && embeddableDemoOrigins.has(new URL(demo).origin) ? d
 ---
 
 <Page {title} subtitle={description} slug={`project-${project.id}`}>
-    <p slot="metadata">{projectPeriod(project.data)} · {category}</p>
+    <p slot="metadata">
+        {year !== timelineYear && `${year}–`}<span class="inline-block" transition:name={`project-year-${timelineYear}`} transition:animate="fade">{timelineYear}</span> · {category}
+    </p>
 
     <h2>Demo</h2>
     {demo && <p><a href={demo}>Open live demo</a></p>}

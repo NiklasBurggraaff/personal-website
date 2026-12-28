@@ -200,6 +200,12 @@
 }
 
 @media screen and (prefers-reduced-motion: no-preference) {
+    .breadcrumb { view-transition-name: site-breadcrumb; }
+
+    ::view-transition-group(site-breadcrumb) { animation-name: none; }
+    ::view-transition-old(site-breadcrumb),
+    ::view-transition-new(site-breadcrumb) { animation-duration: 180ms; }
+
     @supports (view-transition-name: match-element) and (view-transition-class: editor-line-number) {
         .buffer .editor-line > .gutter > .label {
             view-transition-name: match-element;

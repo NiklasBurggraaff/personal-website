@@ -41,7 +41,9 @@ const icons = new Map<string, IconNode>([
 <div data-timeline class="block mt-10">
     {[...years].map(([year, entries]) => (
         <section class="year" aria-label={String(year)}>
-            <h2 class="year-label bg-neutral font-mono">{year}</h2>
+            <h2 class="year-label bg-neutral font-mono">
+                <span class="inline-block" transition:name={`project-year-${year}`} transition:animate="fade">{year}</span>
+            </h2>
             <ul>
                 {entries.map(({ id, data, classes }, index) => (
                     <li class:list={["entry", classes]}>
