@@ -1,5 +1,6 @@
 ---
-import { ArrowRight, Library } from "lucide";
+import { ArrowRight } from "lucide";
+import HeadingHash from "./HeadingHash.astro";
 import Line from "./Line.astro";
 import LucideIcon from "./LucideIcon.astro";
 
@@ -18,13 +19,14 @@ const Heading = index === undefined ? "h2" : "h3";
 
 <li>
     <a href={`/blog/${slug}/`} class="editor-row group block space-y-2 py-5">
-        <Line icon={series ? Library : "square"} class="flex items-baseline gap-3 font-mono text-xl leading-8 text-base-800 dark:text-base-200">
+        <Line class="flex items-baseline gap-3 font-mono text-xl leading-8 text-base-800 dark:text-base-200">
             {index !== undefined && <span class="text-base text-blue">[{index}]</span>}
             <Heading
                 class="min-w-0 flex-1 underline-offset-4 group-hover:underline group-focus-visible:underline [overflow-wrap:anywhere]"
                 transition:name={`${slug}-title`}
-                set:html={title}
-            />
+            >
+                <HeadingHash level={index === undefined ? 2 : 3} /> <Fragment set:html={title} />
+            </Heading>
             <LucideIcon icon={ArrowRight} aria-hidden="true" class="size-4 shrink-0" />
         </Line>
         {pubDate && (

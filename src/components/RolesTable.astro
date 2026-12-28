@@ -1,5 +1,6 @@
 ---
 import Line from "./Line.astro";
+import HeadingHash from "./HeadingHash.astro";
 
 type Role = {
     role: string;
@@ -20,7 +21,7 @@ const { roles } = Astro.props;
     {roles.map(({ role, tools, info, startDate, endDate }) => (
         <div class="print:break-inside-avoid">
             <Line class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                <h4 class="min-w-0">{role}</h4>
+                <h4 class="min-w-0"><HeadingHash level={4} /> {role}</h4>
                 <span class="font-mono text-sm print:text-[9pt]">
                     {startDate && `${startDate} – `}{endDate}
                 </span>

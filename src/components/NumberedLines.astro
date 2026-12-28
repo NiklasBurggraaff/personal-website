@@ -110,10 +110,13 @@ const { class: className } = Astro.props;
     }
 
     @media screen and (width < 40rem) {
-        .buffer.reading-buffer {
+        .buffer:is(.compact-buffer, .reading-buffer) {
             --gutter: 2rem;
             --rail-offset: 0.5rem;
             --label-gap: 0.4rem;
+        }
+
+        .buffer.reading-buffer {
             display: grid;
             grid-template-columns: minmax(0, 1fr);
             padding-left: 0;

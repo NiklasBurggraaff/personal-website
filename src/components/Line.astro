@@ -1,27 +1,18 @@
 ---
-import type { IconNode } from "lucide";
-import LucideIcon from "./LucideIcon.astro";
-
 type Props = {
     selected?: boolean;
     as?: "li" | "div" | "span" | "p" | "h2" | "h3";
     class?: string;
     number?: number | string | null;
-    icon?: IconNode | "square";
 };
 
-const { as: Tag = "div", class: className, number, icon, selected } = Astro.props;
+const { as: Tag = "div", class: className, number, selected } = Astro.props;
 ---
 
 <Tag class:list={["editor-line", className, { selected }]}>
     <span class="gutter" aria-hidden={number == null ? "true" : undefined}>
         {number !== null && (
             <span class:list={["label", { automatic: number === undefined }]}>{number}</span>
-        )}
-        {icon && (
-            <span class:list={["marker bg-neutral", { square: icon === "square" }]} aria-hidden="true">
-                {icon !== "square" && <LucideIcon {icon} class="size-4" />}
-            </span>
         )}
     </span>
     <slot />
@@ -45,9 +36,6 @@ const { as: Tag = "div", class: className, number, icon, selected } = Astro.prop
         pointer-events: none;
     }
 
-    /* An in-flow text strut keeps icons centered on the first line in WebKit. */
-    .gutter::before { content: "\200b"; }
-
     .label {
         align-self: flex-start;
         width: var(--number-width);
@@ -57,7 +45,6 @@ const { as: Tag = "div", class: className, number, icon, selected } = Astro.prop
         letter-spacing: normal;
     }
 
-    .gutter:has(.marker) .label { align-self: center; }
     .automatic::before { content: counter(editor-line); }
     :global(.dark) .label { color: #9e9e9e; }
     @media screen {
@@ -71,25 +58,9 @@ const { as: Tag = "div", class: className, number, icon, selected } = Astro.prop
         }
     }
 
-    .marker {
-        position: absolute;
-        right: var(--rail-offset);
-        transform: translateX(50%);
-        display: grid;
-        place-items: center;
-        width: 2rem;
-        height: 2rem;
-        border: 2px solid #61a3e6;
-        color: #61a3e6;
-    }
-
-    .square { width: 0.65rem; height: 0.65rem; }
-    :global(.editor-row:is(:hover, :focus-visible)) .marker,
-    .editor-line:is(:hover, :focus-within) .marker { background: #61a3e6; color: #181b1f; }
-
     @media print {
         .editor-line { position: static; }
-        .gutter[aria-hidden], .marker { display: none; }
+        .gutter[aria-hidden] { display: none; }
         .gutter { position: static; display: inline; }
     }
 </style>

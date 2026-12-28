@@ -1,0 +1,14 @@
+---
+type Props = {
+    level?: 1 | 2 | 3 | 4;
+    name?: string;
+};
+
+const { level = 1, name } = Astro.props;
+---
+
+{name ? (
+    <span aria-hidden="true" class="heading-hash inline-block text-blue" transition:name={name}>{"#".repeat(level)}</span>
+) : (
+    <span aria-hidden="true" class="heading-hash text-blue">{"#".repeat(level)}</span>
+)}

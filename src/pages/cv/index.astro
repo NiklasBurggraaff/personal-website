@@ -1,5 +1,6 @@
 ---
 import { GraduationCap } from "lucide";
+import HeadingHash from "../../components/HeadingHash.astro";
 import Line from "../../components/Line.astro";
 import Layout from "../../layouts/Layout.astro";
 import StatusLine from "../../components/StatusLine.astro";
@@ -22,7 +23,7 @@ import NumberedLines from "../../components/NumberedLines.astro";
         <NumberedLines class="cv-buffer relative">
             <article class="font-body" id="one-page-cv">
                 <header class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-                    <h1><Line as="span" class="block">Niklas Burggraaff</Line></h1>
+                    <h1><Line as="span" class="block"><HeadingHash name="cv-heading-hash" /> Niklas Burggraaff</Line></h1>
                     <address class="hidden print:flex flex-wrap gap-x-3 not-italic">
                         <a href="mailto:niklasburggraaff@gmail.com">niklasburggraaff@gmail.com</a>
                         <a href="https://www.linkedin.com/in/niklas-burggraaff/">LinkedIn</a>
@@ -30,8 +31,8 @@ import NumberedLines from "../../components/NumberedLines.astro";
                     </address>
                 </header>
                 <div>
-                    <Line as="h2">Technical Experience</Line>
-                    <Line as="h3">Red Bull Technology</Line>
+                    <Line as="h2"><HeadingHash level={2} /> Technical Experience</Line>
+                    <Line as="h3"><HeadingHash level={3} /> Red Bull Technology</Line>
                     <Line class="summary flex flex-wrap justify-between gap-x-3">
                         <p>Wind tunnel systems for aerodynamic testing.</p>
                         <p class="font-bold">Team honours: two F1 world championships</p>
@@ -66,7 +67,7 @@ import NumberedLines from "../../components/NumberedLines.astro";
                             },
                         ]}
                     />
-                    <Line as="h3">Edinburgh University Formula Student</Line>
+                    <Line as="h3"><HeadingHash level={3} /> Edinburgh University Formula Student</Line>
                     <Line class="summary flex flex-wrap justify-between gap-x-3">
                         <p>Student team building autonomous vehicles.</p>
                         <p class="font-bold">Team honours: seven FSUK AI wins</p>
@@ -112,8 +113,8 @@ import NumberedLines from "../../components/NumberedLines.astro";
                     />
                 </div>
                 <div>
-                    <Line as="h2">Education</Line>
-                    <Line as="h3">The University of Edinburgh</Line>
+                    <Line as="h2"><HeadingHash level={2} /> Education</Line>
+                    <Line as="h3"><HeadingHash level={3} /> The University of Edinburgh</Line>
                     <RolesTable
                         roles={[
                             {
@@ -129,7 +130,7 @@ import NumberedLines from "../../components/NumberedLines.astro";
                             },
                         ]}
                     />
-                    <Line as="h3">International School Rijnlands Lyceum Oegstgeest</Line>
+                    <Line as="h3"><HeadingHash level={3} /> International School Rijnlands Lyceum Oegstgeest</Line>
                     <RolesTable
                         roles={[
                             {
@@ -186,7 +187,6 @@ import NumberedLines from "../../components/NumberedLines.astro";
         #one-page-cv p.editor-line { margin-top: 1rem; }
         #one-page-cv :is(h1, h2, h3, h4) { color: #24272b; }
         .dark #one-page-cv :is(h1, h2, h3, h4) { color: #fff7ed; }
-        #one-page-cv h2::before { content: "## "; color: #61a3e6; }
     }
 
     @page cv-a4 { size: A4 portrait; margin: 10mm; }
@@ -215,6 +215,7 @@ import NumberedLines from "../../components/NumberedLines.astro";
         .cv-buffer .editor-line .automatic { font: 8pt/12pt monospace; color: #666; }
 
         #one-page-cv { font-size: 10.5pt; line-height: 1.28; }
+        #one-page-cv .heading-hash { display: none; }
         #one-page-cv :is(h1, h2, h3, h4) { break-after: avoid; line-height: 1.2; }
         #one-page-cv h1 { font-size: 20pt; }
         #one-page-cv h2 { font-size: 13pt; margin-block: 10pt 3pt; }

@@ -1,7 +1,8 @@
 ---
 import type { CollectionEntry } from "astro:content";
-import { ArrowRight, Braces, Folder, type IconNode, ChartLine, Gamepad2, PanelsTopLeft } from "lucide";
+import { ArrowRight } from "lucide";
 import { Image } from "astro:assets";
+import HeadingHash from "./HeadingHash.astro";
 import Line from "./Line.astro";
 import LucideIcon from "./LucideIcon.astro";
 import { projectPeriod } from "../content/loadProjects";
@@ -30,12 +31,6 @@ const years = Map.groupBy(
     })),
     ({ data }) => data.endYear ?? data.year,
 );
-const icons = new Map<string, IconNode>([
-    ["Data & research", ChartLine],
-    ["Developer tools", Braces],
-    ["Games & simulations", Gamepad2],
-    ["Web apps", PanelsTopLeft],
-]);
 ---
 
 <div data-timeline class="block mt-10">
@@ -52,11 +47,10 @@ const icons = new Map<string, IconNode>([
                                 <Line
                                     as="h3"
                                     number={index === 0 ? null : undefined}
-                                    icon={data.featured ? (icons.get(data.category) ?? Folder) : "square"}
                                     class={data.featured ? "text-xl font-semibold leading-8 sm:text-2xl" : "leading-6"}
                                 >
                                     <a href={`/projects/${id}/`} class="group flex items-baseline justify-between gap-3 font-mono underline-offset-4 hover:underline focus-visible:underline">
-                                        {data.title}
+                                        <span><HeadingHash level={2} /> {data.title}</span>
                                         <LucideIcon icon={ArrowRight} aria-hidden="true" class="size-4 shrink-0" />
                                     </a>
                                 </Line>
