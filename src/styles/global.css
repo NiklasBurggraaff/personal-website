@@ -177,14 +177,22 @@
             position: absolute;
             top: 0;
             left: calc(-1 * var(--gutter));
-            width: var(--number-width);
-            text-align: right;
             color: #767676;
-            font: 400 clamp(0.75rem, 1.5vw, 0.875rem)/1.5 var(--font-jetbrains-mono), monospace;
-            letter-spacing: normal;
-            user-select: none;
         }
     }
+
+    .numbered-prose > .has-prose-line-snapshot::after { visibility: hidden; }
+
+    .prose-line-snapshot,
+    .numbered-prose > :is(h1, h2, h3, h4, p, ul, ol, blockquote, pre, details, .not-prose, .media-row)::after {
+        width: var(--number-width);
+        text-align: right;
+        font: 400 clamp(0.75rem, 1.5vw, 0.875rem)/1.5 var(--font-jetbrains-mono), monospace;
+        letter-spacing: normal;
+        user-select: none;
+    }
+
+    .prose-line-snapshot { position: absolute; pointer-events: none; }
 
     .dark .numbered-prose > :where(*)::after { color: #9e9e9e; }
     .numbered-prose > :is(:focus-within, :target)::after { color: #61a3e6; }
@@ -219,10 +227,18 @@
         animation: breadcrumb-segment-in 180ms ease-out 40ms both;
     }
 
-    .buffer .editor-line > .gutter > .label {
+    .buffer .editor-line > .gutter > .label,
+    .prose-line-snapshot {
         view-transition-name: var(--line-transition, none);
+        view-transition-class: editor-line-number;
     }
+
+    ::view-transition-old(*.editor-line-number):only-child { animation: line-number-out 140ms ease-out both; }
+    ::view-transition-new(*.editor-line-number):only-child { animation: line-number-in 140ms ease-in both; }
 }
+
+@keyframes line-number-out { to { opacity: 0; } }
+@keyframes line-number-in { from { opacity: 0; } }
 
 @keyframes breadcrumb-segment-out {
     to { opacity: 0; transform: translateX(-0.4rem); }
