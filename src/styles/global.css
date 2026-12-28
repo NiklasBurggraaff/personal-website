@@ -206,6 +206,19 @@
     ::view-transition-old(site-breadcrumb),
     ::view-transition-new(site-breadcrumb) { animation-duration: 180ms; }
 
+    .breadcrumb-segment {
+        view-transition-name: var(--segment-transition);
+        view-transition-class: breadcrumb-segment;
+    }
+
+    ::view-transition-old(*.breadcrumb-segment):only-child {
+        animation: breadcrumb-segment-out 120ms ease-in both;
+    }
+
+    ::view-transition-new(*.breadcrumb-segment):only-child {
+        animation: breadcrumb-segment-in 180ms ease-out 40ms both;
+    }
+
     @supports (view-transition-name: match-element) and (view-transition-class: editor-line-number) {
         .buffer .editor-line > .gutter > .label {
             view-transition-name: match-element;
@@ -213,19 +226,27 @@
         }
 
         ::view-transition-old(*.editor-line-number) {
-            animation: editor-line-number-out 120ms ease-in both;
+            animation: editor-line-number-out 160ms ease-in-out both;
         }
 
         ::view-transition-new(*.editor-line-number) {
-            animation: editor-line-number-in 180ms ease-out 50ms both;
+            animation: editor-line-number-in 160ms ease-in-out both;
         }
     }
 }
 
 @keyframes editor-line-number-out {
-    to { opacity: 0; transform: translateX(-0.25rem); }
+    to { transform: translateY(-100%); clip-path: inset(100% 0 0); }
 }
 
 @keyframes editor-line-number-in {
-    from { opacity: 0; transform: translateX(-0.25rem); }
+    from { transform: translateY(100%); clip-path: inset(0 0 100%); }
+}
+
+@keyframes breadcrumb-segment-out {
+    to { opacity: 0; transform: translateX(-0.4rem); }
+}
+
+@keyframes breadcrumb-segment-in {
+    from { opacity: 0; transform: translateX(-0.4rem); }
 }
