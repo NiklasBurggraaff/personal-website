@@ -16,11 +16,11 @@ type Props = {
 const { roles } = Astro.props;
 ---
 
-<div class="space-y-4 print:space-y-1">
+<div class="space-y-4 print:space-y-2">
     {roles.map(({ role, tools, info, startDate, endDate }) => (
         <div class="print:break-inside-avoid">
             <Line class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                <h4 class="!m-0">{role}</h4>
+                <h4 class="min-w-0">{role}</h4>
                 <span class="font-mono text-sm print:text-[9pt]">
                     {startDate && `${startDate} – `}{endDate}
                 </span>
@@ -31,8 +31,8 @@ const { roles } = Astro.props;
                 </Line>
             )}
             {info && (
-                <ul class="!my-1 print:!my-0">
-                    {info.map((item) => <li class="!my-0">{item}</li>)}
+                <ul class="my-1 print:my-0">
+                    {info.map((item) => <Line as="li" class="pl-4 before:absolute before:left-0 before:content-['•']">{item}</Line>)}
                 </ul>
             )}
         </div>

@@ -20,7 +20,7 @@ const sections = [
         <NumberedLines class="home w-full font-mono text-sm sm:text-base">
             <h1 class="text-base-800 dark:text-base-200">
                 <Line as="span" class="block">Niklas</Line>
-                <Line as="span" class="block"><Surname client:load /></Line>
+                <Line as="span" class="block" selected><Surname client:load /></Line>
             </h1>
 
             {Array.from({ length: 5 }, () => <Line class="blank" />)}

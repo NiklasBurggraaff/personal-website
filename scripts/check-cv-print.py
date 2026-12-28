@@ -59,13 +59,19 @@ def main():
             raise SystemExit(f"Expected portrait A4, got {width:.1f} × {height:.1f} pt.")
 
         # PDF extraction can insert spaces between individual glyphs.
-        text = "".join(page.extract_text().split())
+        numbers = []
+
+        def collect_numbers(value, _cm, tm, _font, _size):
+            if tm[4] < 20 and value.strip().isdigit():
+                numbers.append(int(value.strip()))
+
+        text = "".join(page.extract_text(visitor_text=collect_numbers).split())
         if "UFO-Nick" not in text or "DownloadCV" in text:
             raise SystemExit("Expected the final CV entry and no download button in print.")
 
-        line_numbers = "".join(str(number) for number in range(1, 66))
-        if line_numbers not in text:
-            raise SystemExit("Expected CV gutter numbers 1 through 65.")
+        row_count = (dist / "cv" / "index.html").read_text().count('class="editor-line')
+        if not row_count or numbers != list(range(1, row_count + 1)):
+            raise SystemExit(f"Expected {row_count} numbered CV rows, got {numbers}.")
 
         if args.output:
             args.output.write_bytes(pdf.read_bytes())

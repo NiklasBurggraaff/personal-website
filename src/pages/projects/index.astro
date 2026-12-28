@@ -1,4 +1,5 @@
 ---
+import Line from "../../components/Line.astro";
 import ProjectTimeline from "../../components/ProjectTimeline.astro";
 import LucideIcon from "../../components/LucideIcon.astro";
 import { FolderTree, Shapes, CodeXml } from "lucide";
@@ -53,12 +54,12 @@ const fieldClass = "bg-darker h-11 min-w-0 w-full border border-base-500/40 px-3
                             class="flex flex-col gap-2 border-b border-[var(--editor-rule)] py-5"
                         >
                             <p class="font-mono text-sm">{data.category} · {projectPeriod(data)}</p>
-                            <h2 class="font-mono text-xl font-semibold">
+                            <Line as="h2" class="font-mono text-xl font-semibold">
                                 <a class="underline-offset-4 hover:underline focus-visible:underline" href={`/projects/${id}/`}>
                                     {data.title}
                                 </a>
-                            </h2>
-                            <p>{data.description}</p>
+                            </Line>
+                            <Line as="p">{data.description}</Line>
                             <p class="font-mono text-sm">{data.technologies.join(" · ")}</p>
                             {data.demo && <a class="mt-auto self-start text-sm font-semibold underline underline-offset-4" href={data.demo}>
                                 Live demo <span class="sr-only">for {data.title}</span>

@@ -33,17 +33,14 @@ const timeline = Astro.slots.has("timeline");
                 {subtitle && <Line as="p" class="leading-7 sm:text-lg">{subtitle}</Line>}
                 {Astro.slots.has("metadata") && <Line class="text-sm"><slot name="metadata" /></Line>}
             </header>
-            <slot name="timeline" />
+            {timeline ? <slot name="timeline" /> : index ? (
+                <div class="mt-10"><slot /></div>
+            ) : (
+                <Prose class="numbered-prose mt-10 max-w-none border-t border-[var(--editor-rule)] pt-8">
+                    <slot />
+                </Prose>
+            )}
         </NumberedLines>
-        {!timeline && (
-            <div class="mt-10 pl-[var(--editor-gutter)] print:pl-0">
-                {index ? <slot /> : (
-                    <Prose class="max-w-none border-t border-[var(--editor-rule)] pt-8">
-                        <slot />
-                    </Prose>
-                )}
-            </div>
-        )}
     </Container>
     <slot name="status" />
 </Layout>

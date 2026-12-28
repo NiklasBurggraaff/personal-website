@@ -31,14 +31,14 @@ const embeddedDemo = demo && embeddableDemoOrigins.has(new URL(demo).origin) ? d
     <h2>Demo</h2>
     {demo && <p><a href={demo}>Open live demo</a></p>}
     {embeddedDemo && (
-        <iframe
+        <div class="media-row"><iframe
             src={embeddedDemo}
             title={`${title} interactive demo`}
             loading="lazy"
             referrerpolicy="no-referrer"
             sandbox="allow-scripts allow-same-origin allow-forms"
             class="border-lighter h-[34rem] w-full border md:h-[44rem]"
-        ></iframe>
+        ></iframe></div>
     )}
     <Content />
 

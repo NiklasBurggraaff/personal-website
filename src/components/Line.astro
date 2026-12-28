@@ -3,16 +3,17 @@ import type { IconNode } from "lucide";
 import LucideIcon from "./LucideIcon.astro";
 
 type Props = {
-    as?: "div" | "span" | "p" | "h2" | "h3";
+    selected?: boolean;
+    as?: "li" | "div" | "span" | "p" | "h2" | "h3";
     class?: string;
     number?: number | string | null;
     icon?: IconNode | "square";
 };
 
-const { as: Tag = "div", class: className, number, icon } = Astro.props;
+const { as: Tag = "div", class: className, number, icon, selected } = Astro.props;
 ---
 
-<Tag class:list={["editor-line", className]}>
+<Tag class:list={["editor-line", className, { selected }]}>
     <span class="gutter" aria-hidden={number == null ? "true" : undefined}>
         {number !== null && (
             <span class:list={["label", { automatic: number === undefined }]}>{number}</span>
@@ -58,7 +59,16 @@ const { as: Tag = "div", class: className, number, icon } = Astro.props;
 
     .automatic::before { content: counter(editor-line); }
     :global(.dark) .label { color: #9e9e9e; }
-    .gutter .label:not(.automatic) { color: #61a3e6; font-weight: 700; }
+    @media screen {
+        .gutter .label:not(.automatic),
+        .editor-line:focus-within .label,
+        .editor-line:has(a, button):hover .label,
+        :global(.editor-row:is(:hover, :focus-visible)) .editor-line:first-child .label,
+        :global(.buffer:not(:has(.editor-row:is(:hover, :focus-visible)))) .selected .label {
+            color: #61a3e6;
+            font-weight: 700;
+        }
+    }
 
     .marker {
         position: absolute;
