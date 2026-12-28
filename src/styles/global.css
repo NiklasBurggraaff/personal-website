@@ -219,28 +219,9 @@
         animation: breadcrumb-segment-in 180ms ease-out 40ms both;
     }
 
-    @supports (view-transition-name: match-element) and (view-transition-class: editor-line-number) {
-        .buffer .editor-line > .gutter > .label {
-            view-transition-name: match-element;
-            view-transition-class: editor-line-number;
-        }
-
-        ::view-transition-old(*.editor-line-number) {
-            animation: editor-line-number-out 160ms ease-in-out both;
-        }
-
-        ::view-transition-new(*.editor-line-number) {
-            animation: editor-line-number-in 160ms ease-in-out both;
-        }
+    .buffer .editor-line > .gutter > .label {
+        view-transition-name: var(--line-transition, none);
     }
-}
-
-@keyframes editor-line-number-out {
-    to { transform: translateY(-100%); clip-path: inset(100% 0 0); }
-}
-
-@keyframes editor-line-number-in {
-    from { transform: translateY(100%); clip-path: inset(0 0 100%); }
 }
 
 @keyframes breadcrumb-segment-out {

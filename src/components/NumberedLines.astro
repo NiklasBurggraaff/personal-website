@@ -8,6 +8,44 @@ const { class: className } = Astro.props;
     <slot />
 </div>
 
+<script>
+    const enableLineTransitions = window.matchMedia("screen and (prefers-reduced-motion: no-preference)");
+    const transitionNames = new Map<HTMLElement, string>();
+
+    function nameVisibleLineNumbers() {
+        for (const label of transitionNames.keys()) label.style.removeProperty("--line-transition");
+        transitionNames.clear();
+        if (!document.startViewTransition || !enableLineTransitions.matches) return;
+
+        document.querySelectorAll(".buffer").forEach((buffer, bufferIndex) => {
+            let lineNumber = 0;
+            const namedNumbers = new Set<string>();
+
+            // Count the rendered rows in order, including prose and rows with hidden numbers.
+            for (const row of buffer.querySelectorAll(".editor-line, .numbered-prose > *")) {
+                if (row.closest(".buffer") !== buffer || !row.getClientRects().length) continue;
+                if (getComputedStyle(row).counterIncrement.split(" ")[0] !== "editor-line") continue;
+                lineNumber++;
+
+                const label = row.querySelector<HTMLElement>(":scope > .gutter > .label");
+                if (!label) continue;
+                const bounds = label.getBoundingClientRect();
+                if (!bounds.height || bounds.bottom <= 0 || bounds.top >= window.innerHeight) continue;
+
+                const number = label.classList.contains("automatic") ? String(lineNumber) : label.textContent?.trim();
+                if (!number || !/^\d+$/.test(number) || namedNumbers.has(number)) continue;
+                namedNumbers.add(number);
+                transitionNames.set(label, `editor-number-${bufferIndex}-${number}`);
+            }
+        });
+
+        for (const [label, name] of transitionNames) label.style.setProperty("--line-transition", name);
+    }
+
+    document.addEventListener("astro:after-preparation", nameVisibleLineNumbers);
+    document.addEventListener("astro:after-swap", nameVisibleLineNumbers);
+</script>
+
 <style>
     .buffer {
         counter-reset: editor-line;
