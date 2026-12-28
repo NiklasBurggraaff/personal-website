@@ -120,6 +120,7 @@
 }
 
 :root {
+    --site-header-height: 3rem;
     --editor-gutter: clamp(4.875rem, 10vw, 6rem);
     --editor-rule: #9e9e9e4d;
 }

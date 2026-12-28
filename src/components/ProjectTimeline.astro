@@ -99,7 +99,7 @@ const years = Map.groupBy(
 
         .year-label {
             position: sticky;
-            top: 3.5rem;
+            top: var(--site-header-height);
             z-index: 2;
             align-self: start;
             width: var(--number-width);
@@ -172,8 +172,7 @@ const years = Map.groupBy(
             }
 
             .year .entry:first-child .heading { padding-top: 0; }
-            .beforeFeature .heading { top: 3rem; }
-            .entry:first-child.beforeFeature .heading { top: 4rem; }
+            .beforeFeature .heading { top: var(--site-header-height); }
             .afterFeature .heading { bottom: 2rem; }
         }
     }
