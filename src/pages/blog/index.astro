@@ -1,5 +1,5 @@
 ---
-import Line from "../../components/Line.astro";
+import BlogEntry from "../../components/BlogEntry.astro";
 import Page from "../../layouts/Page.astro";
 import { getMainPosts } from "../../content/loadContent";
 import StatusLine from "../../components/StatusLine.astro";
@@ -11,23 +11,9 @@ const posts = (await getMainPosts()).sort(
 ---
 
 <Page index title="Blog" subtitle="Notes on software and things I’ve learned." slug="blog">
-    <ol class="font-mono">
+    <ol>
         {posts.map(({ id, collection, data: { title, description, pubDate } }) => (
-            <li>
-                <a href={"/blog/" + id + "/"} class="editor-row block py-5">
-                    <Line>
-                        <time class="text-sm" datetime={pubDate.toISOString()}>
-                            {pubDate.toLocaleDateString("en-GB", { dateStyle: "medium" })}
-                        </time>
-                        {collection === "series" && <span class="ml-4 text-sm text-blue">[series]</span>}
-                    </Line>
-                    <Line>
-                        <h2 class="my-2 text-xl text-base-800 dark:text-base-200 sm:text-2xl"
-                            transition:name={id + "-title"} set:html={title} />
-                    </Line>
-                    <Line as="p" class="font-body leading-relaxed">{description}</Line>
-                </a>
-            </li>
+            <BlogEntry slug={id} {title} {description} {pubDate} series={collection === "series"} />
         ))}
     </ol>
 

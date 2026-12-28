@@ -83,6 +83,7 @@ const { as: Tag = "div", class: className, number, icon, selected } = Astro.prop
     }
 
     .square { width: 0.65rem; height: 0.65rem; }
+    :global(.editor-row:is(:hover, :focus-visible)) .marker,
     .editor-line:is(:hover, :focus-within) .marker { background: #61a3e6; color: #181b1f; }
 
     @media print {
