@@ -56,7 +56,11 @@ const fieldClass = "bg-darker h-11 min-w-0 w-full border border-base-500/40 px-3
                         >
                             <p class="font-mono text-sm">{data.category} · {projectPeriod(data)}</p>
                             <Line as="h2" class="font-mono text-xl font-semibold">
-                                <a class="underline-offset-4 hover:underline focus-visible:underline" href={`/projects/${id}/`}>
+                                <a
+                                    class="inline-block underline-offset-4 hover:underline focus-visible:underline"
+                                    href={`/projects/${id}/`}
+                                    transition:name={`project-${id}-title`}
+                                >
                                     <HeadingHash level={2} /> {data.title}
                                 </a>
                             </Line>

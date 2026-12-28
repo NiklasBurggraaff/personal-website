@@ -50,18 +50,16 @@ const years = Map.groupBy(
                                     class={data.featured ? "text-xl font-semibold leading-8 sm:text-2xl" : "leading-6"}
                                 >
                                     <a href={`/projects/${id}/`} class="group flex items-baseline justify-between gap-3 font-mono underline-offset-4 hover:underline focus-visible:underline">
-                                        <span><HeadingHash level={2} /> {data.title}</span>
+                                        <span transition:name={`project-${id}-title`}><HeadingHash level={2} /> {data.title}</span>
                                         <LucideIcon icon={ArrowRight} aria-hidden="true" class="size-4 shrink-0" />
                                     </a>
                                 </Line>
-                                {data.featured && (
-                                    <Line as="p" class="mt-3 font-mono text-xs uppercase tracking-wider">
-                                        {data.category}{data.year !== year && ` · ${projectPeriod(data)}`}
-                                    </Line>
-                                )}
                             </div>
                             {data.featured && (
                                 <>
+                                    <Line as="p" class="mt-3 font-mono text-xs uppercase tracking-wider">
+                                        {data.category}{data.year !== year && ` · ${projectPeriod(data)}`}
+                                    </Line>
                                     <Line as="p" class="mt-4 max-w-prose leading-relaxed">{data.timelineSummary ?? data.description}</Line>
                                     {data.thumbnail && (
                                         <Image
