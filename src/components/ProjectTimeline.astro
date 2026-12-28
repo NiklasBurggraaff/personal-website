@@ -9,28 +9,7 @@ import { projectPeriod } from "../content/loadProjects";
 
 type Props = { projects: CollectionEntry<"projects">[] };
 const { projects } = Astro.props;
-function isStandaloneFeature(index: number) {
-    return index > 0 && index < projects.length - 1 &&
-        projects[index].data.featured &&
-        !projects[index - 1].data.featured && !projects[index + 1].data.featured;
-}
-
-const years = Map.groupBy(
-    projects.map(({ id, data }, index) => ({
-        id,
-        data,
-        classes: {
-            featured: data.featured,
-            // A sticky lead-in must never pull a title into the previous year.
-            afterFeature: Boolean(projects[index - 1]?.data.featured) &&
-                (projects[index - 1].data.endYear ?? projects[index - 1].data.year) === (data.endYear ?? data.year),
-            beforeFeature: Boolean(projects[index + 1]?.data.featured),
-            shortLeadIn: isStandaloneFeature(index),
-            beforeShortLeadIn: isStandaloneFeature(index + 1),
-        },
-    })),
-    ({ data }) => data.endYear ?? data.year,
-);
+const years = Map.groupBy(projects, ({ data }) => data.endYear ?? data.year);
 ---
 
 <div data-timeline class="block mt-10">
@@ -40,9 +19,9 @@ const years = Map.groupBy(
                 <span class="inline-block" transition:name={`project-year-${year}`} transition:animate="fade">{year}</span>
             </h2>
             <ul>
-                {entries.map(({ id, data, classes }, index) => (
-                    <li class:list={["entry", classes]}>
-                        <div class="track">
+                {entries.map(({ id, data }, index) => (
+                    <li class:list={["entry", { featured: data.featured }]}>
+                        <div>
                             <div class="heading bg-neutral">
                                 <Line
                                     as="h3"
@@ -122,56 +101,21 @@ const years = Map.groupBy(
 
     .featured { --space: clamp(3rem, 9svh, 7rem); }
     .entry:first-child { padding-top: 0.5rem; }
-    .heading { position: relative; }
 
     .entry + .entry {
         border-top: 1px solid var(--editor-rule);
     }
 
-    @media screen and (prefers-reduced-motion: no-preference) {
-        @media (min-height: 32rem) {
-            .entry {
-                --reach: 50svh;
-                display: flow-root;
-            }
+    @media screen and (prefers-reduced-motion: no-preference) and (min-height: 32rem) {
+        .year:last-child .featured:last-child {
+            min-height: calc(100svh - var(--site-header-height));
+        }
 
-            /* Reserve one shared gap between a feature and each neighbor. */
-            .entry.featured { padding-block: calc(var(--reach) + 1.5rem); }
-            .featured.afterFeature { padding-top: 0.5rem; }
-            .year:last-child .entry:last-child { padding-bottom: 24svh; }
-            .entry:is(.featured, .afterFeature) { border-top: 0; }
-
-            /* Extend the sticky containing block into the gap without moving
-               the heading's normal position or adding to the page height. */
-            .track { pointer-events: none; }
-            .track > * { pointer-events: auto; }
-            .track::before, .track::after { display: block; height: var(--reach); }
-            .beforeFeature .track { margin-bottom: calc(-1 * var(--outgoing, var(--reach))); }
-            .beforeFeature .track::after { content: ""; height: var(--outgoing, var(--reach)); }
-            .afterFeature .track { margin-top: calc(-1 * var(--reach)); }
-            .afterFeature .track::before { content: ""; }
-
-            @media (width < 40rem) {
-                /* Shorten only the incoming gap and its matching sticky travel. */
-                .beforeShortLeadIn, .shortLeadIn { --lead-in: 6svh; }
-                .beforeShortLeadIn { --outgoing: var(--lead-in); }
-                .entry.shortLeadIn { padding-top: var(--lead-in); }
-            }
-
-            /* The year break already provides space for the preceding title to release. */
-            .year .entry:first-child { padding-top: 0.5rem; }
-            .year .beforeFeature:last-child { --outgoing: var(--year-gap); }
-
-            .beforeFeature .heading, .afterFeature .heading {
-                position: sticky;
-                z-index: 1;
-                padding-block: 0.75rem;
-                scroll-margin-block: 5rem;
-            }
-
-            .year .entry:first-child .heading { padding-top: 0; }
-            .beforeFeature .heading { top: var(--site-header-height); }
-            .afterFeature .heading { bottom: 2rem; }
+        .featured .heading {
+            position: sticky;
+            top: var(--site-header-height);
+            z-index: 1;
+            padding-block: 0.75rem;
         }
     }
 </style>
