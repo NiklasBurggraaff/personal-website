@@ -36,7 +36,7 @@ const sections = [
                     <a href={`/${slug}/`} class="editor-row block space-y-2 py-5">
                         <Line class="flex items-center gap-3 text-base-800 dark:text-base-200">
                             <HeadingHash name={slug + "-heading-hash"} />
-                            {title}
+                            {slug === "blog" ? <span transition:name="blog-heading-text">{title}</span> : title}
                             <LucideIcon icon={ArrowUpRight} aria-hidden="true" class="ml-auto size-4 text-blue" />
                         </Line>
                         <Line class="text-sm text-base-800 dark:text-base-200">{subtitle}</Line>
