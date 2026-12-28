@@ -2,6 +2,7 @@
 import { Image } from "astro:assets";
 import { Home } from "lucide";
 import HomeCard from "../components/HomeCard.astro";
+import Surname from "../components/Surname.svelte";
 import Layout from "../layouts/Layout.astro";
 
 import redBull from "../../public/red-bull.png";
@@ -31,20 +32,7 @@ import StatusLine from "../components/StatusLine.astro";
             <div
                 class="flex items-center before:content-['2'] before:mr-[1em] sm:before:mr-[1.5em] before:text-4xl before:sm:text-5xl before:md:text-6xl before:lg:text-7xl before:text-base-800 before:dark:text-base-200"
             >
-                <div
-                    class="relative inline"
-                    role="button"
-                    tabindex="0"
-                    aria-haspopup="menu"
-                    aria-expanded="false"
-                    aria-controls="spelling-error-menu"
-                >
-                    <span
-                        class="decoration-2 xs:decoration-[2.5px] sm:decoration-[3px] md:decoration-[3.5px] lg:decoration-4 underline-offset-4 xs:underline-offset-[5px] sm:underline-offset-[6px] md:underline-offset-[7px] lg:underline-offset-8 underline decoration-wavy decoration-red pb-2"
-                        >Burggraaff</span
-                    >
-                </div>
-                <span class="select-none text-base-800 dark:text-base-200 animate-blink">|</span>
+                <Surname client:load />
             </div>
         </div>
     </div>

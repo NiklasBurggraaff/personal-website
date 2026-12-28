@@ -14,6 +14,7 @@ from pypdf import PdfReader
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--chrome", default="google-chrome")
+    parser.add_argument("--output", type=Path, help="Save the verified CV for download")
     args = parser.parse_args()
 
     dist = Path(__file__).resolve().parents[1] / "dist"
@@ -61,6 +62,9 @@ def main():
         text = "".join(page.extract_text().split())
         if "UFO-Nick" not in text or "DownloadCV" in text:
             raise SystemExit("Expected the final CV entry and no download button in print.")
+
+        if args.output:
+            args.output.write_bytes(pdf.read_bytes())
 
     print("CV prints on one A4 page.")
 
