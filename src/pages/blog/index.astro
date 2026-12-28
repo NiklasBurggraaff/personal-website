@@ -5,14 +5,12 @@ import { getMainPosts } from "../../content/loadContent";
 import StatusLine from "../../components/StatusLine.astro";
 import { Newspaper } from "lucide";
 
-const title = "Blog";
 const posts = (await getMainPosts()).sort(
     (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
 );
 ---
 
-<Page index {title} subtitle="Notes on software and things I’ve learned." slug="blog">
-    <span slot="title" class="inline-block" transition:name="blog-heading-text">{title}</span>
+<Page index title="Blog" subtitle="Notes on software and things I’ve learned." slug="blog">
     <ol>
         {posts.map(({ id, collection, data: { title, description, pubDate } }) => (
             <BlogEntry slug={id} {title} {description} {pubDate} series={collection === "series"} />
