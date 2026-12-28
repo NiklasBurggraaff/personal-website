@@ -15,11 +15,12 @@ const sections = [
 ---
 
 <Layout>
-    <div class="editor-frame flex grow items-center justify-center pt-16 pb-12 sm:pt-24 sm:pb-16">
-        <NumberedLines class="home @container w-full font-mono text-sm sm:text-base">
+    <!-- Keep size containment outside the line counter so it continues past the heading. -->
+    <div class="editor-frame @container flex grow items-center justify-center pt-16 pb-12 sm:pt-24 sm:pb-16">
+        <NumberedLines class="home w-full font-mono text-sm sm:text-base">
             <h1 class="text-base-800 dark:text-base-200">
                 <Line as="span" class="block">Niklas</Line>
-                <Line as="span" class="block" active><Surname client:load /></Line>
+                <Line as="span" class="block"><Surname client:load /></Line>
             </h1>
 
             {Array.from({ length: 5 }, () => <Line class="blank" />)}
@@ -49,7 +50,7 @@ const sections = [
 
 <style>
     h1 {
-        font-size: min(12vw, 15cqi, 6rem);
+        font-size: min(12vw, (100cqi - var(--gutter)) * 0.15, 6rem);
         line-height: 1.2;
     }
 

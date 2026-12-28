@@ -7,16 +7,15 @@ type Props = {
     class?: string;
     number?: number | string | null;
     icon?: IconNode | "square";
-    active?: boolean;
 };
 
-const { as: Tag = "div", class: className, number, icon, active } = Astro.props;
+const { as: Tag = "div", class: className, number, icon } = Astro.props;
 ---
 
 <Tag class:list={["editor-line", className]}>
     <span class="gutter" aria-hidden={number == null ? "true" : undefined}>
         {number !== null && (
-            <span class:list={["label", { automatic: number === undefined, active: active || number !== undefined }]}>{number}</span>
+            <span class:list={["label", { automatic: number === undefined }]}>{number}</span>
         )}
         {icon && (
             <span class:list={["marker bg-neutral", { square: icon === "square" }]} aria-hidden="true">
@@ -59,7 +58,7 @@ const { as: Tag = "div", class: className, number, icon, active } = Astro.props;
 
     .automatic::before { content: counter(editor-line); }
     :global(.dark) .label { color: #9e9e9e; }
-    .gutter .label.active { color: #61a3e6; font-weight: 700; }
+    .gutter .label:not(.automatic) { color: #61a3e6; font-weight: 700; }
 
     .marker {
         position: absolute;
