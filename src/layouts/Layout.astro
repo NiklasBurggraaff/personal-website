@@ -53,7 +53,7 @@ const path = Astro.url.pathname.split("/").filter(Boolean);
         </a>
         <Header />
         <main id="main-content" class="grow flex flex-col *:w-full">
-            <nav aria-label="Breadcrumb" class="mx-auto flex max-w-5xl items-center gap-2 border-b border-[var(--editor-rule)] px-4 py-3 font-mono text-sm sm:px-8 print:hidden">
+            <nav aria-label="Breadcrumb" class="editor-frame flex items-center gap-2 border-b border-[var(--editor-rule)] py-3 font-mono text-sm print:hidden">
                 <a href="/" aria-label="Home" class="text-blue hover:underline">~</a>
                 {path.length === 0 && <span aria-current="page">/</span>}
                 {path.map((part, index) => (

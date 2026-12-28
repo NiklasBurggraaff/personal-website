@@ -120,8 +120,16 @@
 }
 
 :root {
-    --editor-gutter: clamp(3.75rem, 9vw, 5.5rem);
+    --editor-gutter: clamp(4.875rem, 10vw, 6rem);
     --editor-rule: #9e9e9e4d;
+}
+
+@media screen {
+    html { scrollbar-gutter: stable; }
+}
+
+.editor-frame {
+    @apply mx-auto w-full max-w-4xl px-3 sm:px-8;
 }
 
 .editor-row {

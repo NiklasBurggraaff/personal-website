@@ -20,8 +20,8 @@ const timeline = Astro.slots.has("timeline");
 ---
 
 <Layout title={`${title} | ${SITE_TITLE}`} description={subtitle} {...props}>
-    <Container class="mx-auto max-w-[56rem] px-3 pt-12 pb-16 sm:px-8">
-        <NumberedLines variant={timeline ? "timeline" : undefined}>
+    <Container class="editor-frame pt-12 pb-16">
+        <NumberedLines>
             <header class="space-y-6 font-mono [overflow-wrap:anywhere]">
                 {supertitle?.trim() && <Line><Fragment set:html={supertitle} /></Line>}
                 <h1 class="text-4xl font-bold text-base-800 sm:text-5xl dark:text-base-200"
@@ -36,7 +36,7 @@ const timeline = Astro.slots.has("timeline");
             <slot name="timeline" />
         </NumberedLines>
         {!timeline && (
-            <div class="mt-10 sm:pl-[var(--editor-gutter)]">
+            <div class="mt-10 pl-[var(--editor-gutter)] print:pl-0">
                 {index ? <slot /> : (
                     <Prose class="max-w-none border-t border-[var(--editor-rule)] pt-8">
                         <slot />

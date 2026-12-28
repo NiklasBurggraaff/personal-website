@@ -9,7 +9,7 @@ import Prose from "../../components/Prose.astro";
 ---
 
 <Layout title="CV | Niklas Burggraaff" description="Technical experience and education of Niklas Burggraaff">
-    <div class="mx-auto flex max-w-4xl justify-end px-5 pt-6 sm:px-8 print:hidden">
+    <div class="editor-frame flex justify-end pt-6 print:hidden">
         <button
             id="download-cv"
             type="button"
@@ -19,7 +19,7 @@ import Prose from "../../components/Prose.astro";
         </button>
     </div>
 
-    <div class="mx-auto max-w-[56rem] px-3 pt-4 pb-16 sm:px-8 print:contents">
+    <div class="editor-frame pt-4 pb-16 print:contents">
         <NumberedLines class="relative">
             <!-- A4 with 10 mm margins fits 65 rows at the CV's 12 pt baseline. -->
             <div class="cv-print-lines hidden print:block" aria-hidden="true">{Array.from({ length: 65 }, (_, i) => i + 1).join("\n")}</div>
