@@ -23,7 +23,7 @@ import NumberedLines from "../../components/NumberedLines.astro";
             <article class="font-body" id="one-page-cv">
                 <header class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
                     <h1><Line as="span" class="block">Niklas Burggraaff</Line></h1>
-                    <address class="flex flex-wrap gap-x-3 not-italic">
+                    <address class="hidden print:flex flex-wrap gap-x-3 not-italic">
                         <a href="mailto:niklasburggraaff@gmail.com">niklasburggraaff@gmail.com</a>
                         <a href="https://www.linkedin.com/in/niklas-burggraaff/">LinkedIn</a>
                         <a href="https://www.gitlab.com/niklasburggraaff">GitLab</a>
@@ -173,21 +173,17 @@ import NumberedLines from "../../components/NumberedLines.astro";
         text-wrap: balance;
     }
 
-    #one-page-cv address { font-size: 0.875rem; }
-    #one-page-cv a { color: #61a3e6; }
-    #one-page-cv a:hover { text-decoration: underline; }
-
     @media screen {
         #one-page-cv h1 { font-size: clamp(1.25rem, 5.5vw, 2.25rem); }
         #one-page-cv h2 {
             font-size: clamp(1.125rem, 4vw, 1.5rem);
             border-bottom: 1px solid var(--editor-rule);
             padding-bottom: 0.4rem;
-            margin-top: 2rem;
+            margin-top: 2.75rem;
         }
-        #one-page-cv h3 { font-size: 1.125rem; margin-block: 1.5rem 0.75rem; }
-        #one-page-cv .summary { margin-bottom: 1rem; }
-        #one-page-cv p.editor-line { margin-top: 0.75rem; }
+        #one-page-cv h3 { font-size: 1.125rem; margin-block: 2rem 1rem; }
+        #one-page-cv .summary { margin-bottom: 1.5rem; }
+        #one-page-cv p.editor-line { margin-top: 1rem; }
         #one-page-cv :is(h1, h2, h3, h4) { color: #24272b; }
         .dark #one-page-cv :is(h1, h2, h3, h4) { color: #fff7ed; }
         #one-page-cv h2::before { content: "## "; color: #61a3e6; }

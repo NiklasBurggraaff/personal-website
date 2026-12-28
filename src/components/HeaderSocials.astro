@@ -1,8 +1,9 @@
 ---
 import HeaderSocialLink from "./HeaderSocialLink.astro";
-import { Menu } from "lucide";
+import { Mail, Menu } from "lucide";
 
 const socialItems = [
+    { title: "Email", link: "mailto:niklasburggraaff@gmail.com", icon: Mail },
     { title: "Twitter", link: "https://twitter.com/niklas_b9", icon: "twitter" },
     { title: "LinkedIn", link: "https://www.linkedin.com/in/niklas-burggraaff/", icon: "linkedin" },
     { title: "GitHub", link: "https://github.com/NiklasBurggraaff", icon: "github" },
@@ -63,7 +64,7 @@ const socialItems = [
         opacity: 0;
         transform-origin: top right;
         scale: 0.95;
-        transition: all 200ms ease-in-out;
+        transition: opacity 200ms ease-in-out, scale 200ms ease-in-out;
     }
 
     [aria-expanded="true"] + [role="menu"] {
