@@ -67,6 +67,11 @@ def check_print(browser, base, remember):
     assert rows.last.is_visible()
     size = page.evaluate("[document.documentElement.scrollWidth, document.documentElement.scrollHeight]")
     assert size == [642, 971], f"Print layout exceeds A4 printable area: {size}"
+    if browser.browser_type.name == "webkit":
+        # Stress the narrower content area seen in the iPhone A4 preview.
+        page.set_viewport_size({"width": 540, "height": 800})
+        size = page.evaluate("[document.documentElement.scrollWidth, document.documentElement.scrollHeight]")
+        assert size == [540, 800], f"Mobile print layout overflows: {size}"
     if browser.browser_type.name == "chromium":
         check_pdf(page.pdf(format="A4", prefer_css_page_size=True), rows.count())
         page.add_style_tag(content="@page { size: Letter; }")

@@ -90,21 +90,13 @@ import NumberedLines from "../../components/NumberedLines.astro";
                                 endDate: "Jul 2024",
                             },
                             {
-                                role: "Software Infrastructure Team Lead",
+                                role: "Team Lead",
                                 tools: ["Python", "AWS", "React"],
                                 info: [
-                                    "Designed a data platform and led development of its app, storage layer and CLI.",
+                                    "Software Infrastructure: designed a data platform and led development of its app, storage layer and CLI.",
+                                    "Planning and Control: guided technical decisions for a remote team of four to six.",
                                 ],
-                                startDate: "Jun 2021",
-                                endDate: "Jul 2022",
-                            },
-                            {
-                                role: "Planning and Control Team Lead",
-                                info: [
-                                    "Managed a remote team of four to six people and guided technical decisions.",
-                                ],
-                                startDate: "Aug 2020",
-                                endDate: "Jul 2021",
+                                endDate: "2022–2023 · 2020–2021",
                             },
                             {
                                 role: "Software Infrastructure Developer",
@@ -220,33 +212,47 @@ import NumberedLines from "../../components/NumberedLines.astro";
         body:has(#one-page-cv) > :not(main) { display: none !important; }
         main:has(#one-page-cv) { display: block; }
 
+        /* iOS prints CSS pixels at a larger physical size. Scale all print
+           dimensions together, including the spacing utilities in RolesTable. */
+        html:has(#one-page-cv) { font-size: 12pt; }
+        @supports (-webkit-touch-callout: none) {
+            html:has(#one-page-cv) {
+                font-size: 9pt;
+                -webkit-text-size-adjust: 100%;
+            }
+        }
+        @media (max-width: 640px) {
+            html:has(#one-page-cv) { font-size: 9pt; }
+        }
+
         .buffer.cv-buffer {
-            --gutter: 26pt;
-            --rail-offset: 8pt;
-            --label-gap: 5pt;
+            --gutter: 2.1667rem;
+            --rail-offset: 0.6667rem;
+            --label-gap: 0.4167rem;
             padding-left: var(--gutter);
         }
 
         .cv-buffer .editor-line { position: relative; }
         .cv-buffer .editor-line .gutter { display: flex; position: absolute; }
-        .cv-buffer .editor-line .automatic { font: 8pt/12pt monospace; color: #666; }
+        .cv-buffer .editor-line .automatic { font: 0.6667rem/1rem monospace; color: #666; }
 
-        #one-page-cv { font-size: 10pt; line-height: 1.2; }
+        #one-page-cv { font-size: 0.8333rem; line-height: 1.2; }
         #one-page-cv .heading-hash { display: inline; }
         #one-page-cv :is(h1, h2, h3, h4) { break-after: avoid; line-height: 1.2; }
-        #one-page-cv h1 { font-size: 20pt; }
-        #one-page-cv h2 { font-size: 13pt; margin-block: 10pt 3pt; }
-        #one-page-cv h3 { font-size: 11pt; margin-block: 6pt 3pt; }
+        #one-page-cv h1 { font-size: 1.6667rem; }
+        #one-page-cv h2 { font-size: 1.0833rem; margin-block: 0.8333rem 0.25rem; }
+        #one-page-cv h3 { font-size: 0.9167rem; margin-block: 0.5rem 0.25rem; }
         #one-page-cv :is(address, span) { line-height: inherit; }
-        #one-page-cv address { font-size: 9pt; }
+        #one-page-cv .editor-line > span.font-mono,
+        #one-page-cv address { font-size: 0.75rem; }
         #one-page-cv a { color: #24578c; }
-        #one-page-cv .summary { margin-bottom: 4pt; }
-        #one-page-cv p.editor-line { margin-top: 3pt; }
+        #one-page-cv .summary { margin-bottom: 0.3333rem; }
+        #one-page-cv p.editor-line { margin-top: 0.25rem; }
         .cv-buffer::before {
             content: "";
             position: absolute;
-            inset: 0 auto 0 18pt;
-            border-left: 0.5pt solid #aaa;
+            inset: 0 auto 0 1.5rem;
+            border-left: 0.0417rem solid #aaa;
         }
     }
 </style>
