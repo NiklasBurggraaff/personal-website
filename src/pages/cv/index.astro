@@ -160,11 +160,23 @@ import NumberedLines from "../../components/NumberedLines.astro";
 </Layout>
 
 <script>
+    async function printCV() {
+        await document.fonts.ready;
+        window.print();
+    }
+
     document.addEventListener("click", (event) => {
         if (event.target instanceof Element && event.target.closest("#download-cv")) {
-            window.print();
+            void printCV();
         }
     });
+
+    const url = new URL(location.href);
+    if (url.searchParams.has("print")) {
+        url.searchParams.delete("print");
+        history.replaceState(history.state, "", url);
+        window.addEventListener("load", printCV, { once: true });
+    }
 </script>
 
 <style is:global>
@@ -195,11 +207,10 @@ import NumberedLines from "../../components/NumberedLines.astro";
         .dark #one-page-cv :is(h1, h2, h3, h4) { color: #fff7ed; }
     }
 
-    @page cv-a4 { size: A4 portrait; margin: 10mm; }
+    @page { size: A4 portrait; margin: 10mm; }
 
     @media print {
         body:has(#one-page-cv) {
-            page: cv-a4;
             display: block;
             min-height: 0;
             background: white;
@@ -220,7 +231,7 @@ import NumberedLines from "../../components/NumberedLines.astro";
         .cv-buffer .editor-line .gutter { display: flex; position: absolute; }
         .cv-buffer .editor-line .automatic { font: 8pt/12pt monospace; color: #666; }
 
-        #one-page-cv { font-size: 10.5pt; line-height: 1.28; }
+        #one-page-cv { font-size: 10pt; line-height: 1.2; }
         #one-page-cv .heading-hash { display: inline; }
         #one-page-cv :is(h1, h2, h3, h4) { break-after: avoid; line-height: 1.2; }
         #one-page-cv h1 { font-size: 20pt; }
