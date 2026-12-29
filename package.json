@@ -27,8 +27,11 @@
     "typescript": "^6.0.3"
   },
   "devDependencies": {
+    "@sparticuz/chromium": "^158.0.1",
     "@tailwindcss/typography": "^0.5.20",
     "@tailwindcss/vite": "^4.3.5",
+    "pdf-lib": "^1.17.1",
+    "playwright-core": "^1.66.1",
     "sharp": "^0.35.6"
   },
   "engines": {

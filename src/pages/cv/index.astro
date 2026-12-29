@@ -10,13 +10,14 @@ import NumberedLines from "../../components/NumberedLines.astro";
 
 <Layout title="CV | Niklas Burggraaff" description="Technical experience and education of Niklas Burggraaff">
     <div class="editor-frame flex justify-end pt-6 print:hidden">
-        <button
+        <a
             id="download-cv"
-            type="button"
+            href="/Niklas-Burggraaff-CV.pdf"
+            data-astro-reload
             class="cursor-pointer bg-darker border border-base-500/40 hover:border-blue px-3 py-2 font-mono text-sm hover:underline focus-visible:outline-2 focus-visible:outline-offset-2"
         >
             Download CV
-        </button>
+        </a>
     </div>
 
     <div class="editor-frame pt-4 pb-16 print:contents">
@@ -150,26 +151,6 @@ import NumberedLines from "../../components/NumberedLines.astro";
         <StatusLine mode="visual" section="CV" sectionIcon={GraduationCap} />
     </div>
 </Layout>
-
-<script>
-    async function printCV() {
-        await document.fonts.ready;
-        window.print();
-    }
-
-    document.addEventListener("click", (event) => {
-        if (event.target instanceof Element && event.target.closest("#download-cv")) {
-            void printCV();
-        }
-    });
-
-    const url = new URL(location.href);
-    if (url.searchParams.has("print")) {
-        url.searchParams.delete("print");
-        history.replaceState(history.state, "", url);
-        window.addEventListener("load", printCV, { once: true });
-    }
-</script>
 
 <style is:global>
     #one-page-cv {

@@ -19,7 +19,7 @@
     function choose(value: string) {
         surname = value;
         trigger.focus({ preventScroll: true });
-        // Keep the print action in reach after restoring the spelling.
+        // Keep the CV link in reach after restoring the spelling.
         open = pinned = value === correct;
     }
 </script>
@@ -65,8 +65,8 @@
                 {/if}
             {/each}
             {#if surname === correct}
-                <a href="/cv/?print" data-astro-reload>
-                    Remember me <span class="text-xs">Print CV</span>
+                <a href="/Niklas-Burggraaff-CV.pdf" data-astro-reload>
+                    Remember me <span class="text-xs">CV.pdf</span>
                 </a>
             {/if}
         </span>
