@@ -67,7 +67,7 @@ def main():
                 numbers.append(int(digits))
 
         text = "".join(page.extract_text(visitor_text=collect_numbers).split())
-        if "UFO-Nick" not in text or "DownloadCV" in text:
+        if "91.5%medianaccuracy." not in text or "DownloadCV" in text:
             raise SystemExit("Expected the final CV entry and no download button in print.")
 
         row_count = (dist / "cv" / "index.html").read_text().count('class="editor-line')
