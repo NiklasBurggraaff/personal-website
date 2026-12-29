@@ -2,7 +2,7 @@
     const correct = "Burggraaff";
     const spellings = [correct, "Burggraaf", "Burgraaf", "B9"];
     let surname = $state(correct);
-    let typing = $state(true);
+    let animateIntro = $state(true);
     let open = $state(false);
     let pinned = $state(false);
     let root: HTMLSpanElement;
@@ -37,10 +37,9 @@
 
 <span
     bind:this={root}
-    class:typing
-    onanimationend={(event) => { if (event.target === trigger) typing = false; }}
+    class:intro={animateIntro}
     class="relative inline-flex w-[11ch] items-center"
-    onpointerenter={(event) => { if (event.pointerType === "mouse") { typing = false; open = true; } }}
+    onpointerenter={(event) => { if (event.pointerType === "mouse") { animateIntro = false; open = true; } }}
     onpointerleave={() => { if (!pinned && !root.contains(document.activeElement)) close(); }}
 >
     <button
@@ -50,7 +49,7 @@
         aria-expanded={open}
         aria-controls="spelling-suggestions"
         aria-label={surname + ", spelling suggestions"}
-        onclick={() => { typing = false; open = pinned = !pinned; }}
+        onclick={() => { animateIntro = false; open = pinned = !pinned; }}
     >{surname}</button>
     <span aria-hidden="true" class="caret bg-base-800 dark:bg-base-200"></span>
     <span
@@ -82,12 +81,12 @@
     }
 
     @media screen and (prefers-reduced-motion: no-preference) {
-        .caret { animation: blink 1s steps(2) infinite; }
-        .typing .caret {
-            animation: type 900ms steps(10) both;
+        .caret { animation: blink 1s step-end infinite; }
+        .intro .caret {
+            animation: type 900ms steps(10), blink 1s step-end 900ms infinite;
         }
-        .typing button[aria-expanded] {
-            animation: reveal 900ms steps(10) both;
+        .intro button[aria-expanded] {
+            animation: reveal 900ms steps(10);
         }
 
     }
@@ -101,6 +100,7 @@
         to { transform: translateX(0); }
     }
     @keyframes blink {
+        from, to { opacity: 1; }
         50% { opacity: 0; }
     }
 

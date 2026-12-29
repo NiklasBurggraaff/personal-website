@@ -4,8 +4,90 @@ const { class: className } = Astro.props;
 ---
 
 <div class:list={["buffer", className]}>
+    <span class="rail" aria-hidden="true" transition:name="editor-rail" transition:animate="fade"></span>
     <slot />
 </div>
+
+<script>
+    const enableLineTransitions = window.matchMedia("screen and (prefers-reduced-motion: no-preference)");
+    let clearLineNumbers = () => {};
+    let transitionFinished: Promise<void> | undefined;
+
+    function nameVisibleLineNumbers() {
+        clearLineNumbers();
+        if (!document.startViewTransition || !enableLineTransitions.matches) return;
+
+        const transitionNames = new Map<HTMLElement, string>();
+        const proseSnapshots: { row: Element; label: HTMLSpanElement; buffer: Element }[] = [];
+
+        document.querySelectorAll(".buffer").forEach((buffer, bufferIndex) => {
+            let lineNumber = 0;
+            const namedNumbers = new Set<string>();
+            const bufferBounds = buffer.getBoundingClientRect();
+
+            // Count the rendered rows in order, including prose and rows with hidden numbers.
+            for (const row of buffer.querySelectorAll(".editor-line, .numbered-prose > *")) {
+                if (row.closest(".buffer") !== buffer || !row.getClientRects().length) continue;
+                if (getComputedStyle(row).counterIncrement.split(" ")[0] !== "editor-line") continue;
+                lineNumber++;
+
+                let label = row.querySelector<HTMLElement>(":scope > .gutter > .label");
+                const bounds = (label ?? row).getBoundingClientRect();
+                if (!bounds.height || bounds.bottom <= 0 || bounds.top >= window.innerHeight) continue;
+
+                const number = !label || label.classList.contains("automatic") ? String(lineNumber) : label.textContent?.trim();
+                if (!number || !/^\d+$/.test(number) || namedNumbers.has(number)) continue;
+
+                if (!label) {
+                    if (!row.parentElement?.classList.contains("numbered-prose")) continue;
+                    const pseudo = getComputedStyle(row, "::after");
+                    if (pseudo.content !== "counter(editor-line)") continue;
+
+                    // View transitions capture elements, so mirror the generated label for the snapshot.
+                    const snapshot = document.createElement("span");
+                    snapshot.className = "prose-line-snapshot";
+                    snapshot.setAttribute("aria-hidden", "true");
+                    snapshot.textContent = number;
+                    snapshot.style.top = `${bounds.top + row.clientTop - bufferBounds.top}px`;
+                    snapshot.style.left = `${bounds.left + row.clientLeft + parseFloat(pseudo.left) - bufferBounds.left}px`;
+                    snapshot.style.color = pseudo.color;
+                    proseSnapshots.push({ row, label: snapshot, buffer });
+                    label = snapshot;
+                }
+
+                namedNumbers.add(number);
+                transitionNames.set(label, `editor-number-${bufferIndex}-${number}`);
+            }
+        });
+
+        for (const [label, name] of transitionNames) label.style.setProperty("--line-transition", name);
+        for (const { row, label, buffer } of proseSnapshots) {
+            row.classList.add("has-prose-line-snapshot");
+            buffer.append(label);
+        }
+        const clear = () => {
+            if (clearLineNumbers !== clear) return;
+            for (const label of transitionNames.keys()) label.style.removeProperty("--line-transition");
+            for (const { row, label } of proseSnapshots) {
+                row.classList.remove("has-prose-line-snapshot");
+                label.remove();
+            }
+            clearLineNumbers = () => {};
+        };
+        clearLineNumbers = clear;
+    }
+
+    document.addEventListener("astro:after-preparation", nameVisibleLineNumbers);
+    document.addEventListener("astro:before-swap", (event) => {
+        transitionFinished = event.viewTransition?.finished;
+    });
+    document.addEventListener("astro:after-swap", () => {
+        nameVisibleLineNumbers();
+        const clear = clearLineNumbers;
+        if (transitionFinished) void transitionFinished.then(clear, clear);
+        else clear();
+    });
+</script>
 
 <style>
     .buffer {
@@ -14,11 +96,35 @@ const { class: className } = Astro.props;
         --rail-offset: calc(var(--gutter) * 0.35);
         --label-gap: 1.25rem;
         --number-width: calc(var(--gutter) - var(--rail-offset) - var(--label-gap));
+        position: relative;
         padding-left: var(--gutter);
-        background: linear-gradient(#9e9e9e40, #9e9e9e40) calc(var(--gutter) - var(--rail-offset) - 0.5px) 0 / 1px 100% no-repeat;
+    }
+
+    .rail {
+        position: absolute;
+        inset-block: 0;
+        left: calc(var(--gutter) - var(--rail-offset) - 0.5px);
+        width: 1px;
+        background: #9e9e9e40;
+        pointer-events: none;
+    }
+
+    @media screen and (width < 40rem) {
+        .buffer.reading-buffer {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr);
+            padding-left: 0;
+        }
+
+        .buffer.reading-buffer > .rail { grid-row: 1 / 2; }
+
+        .buffer.reading-buffer > :global(header) {
+            padding-left: var(--gutter);
+        }
     }
 
     @media print {
-        .buffer { padding-left: 0; background: none; }
+        .buffer { padding-left: 0; }
+        .rail { display: none; }
     }
 </style>

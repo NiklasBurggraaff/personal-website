@@ -1,5 +1,6 @@
 ---
-import { ArrowUpRight, FileText, FolderTree, Home, Newspaper } from "lucide";
+import { ArrowUpRight, Home } from "lucide";
+import HeadingHash from "../components/HeadingHash.astro";
 import LucideIcon from "../components/LucideIcon.astro";
 import StatusLine from "../components/StatusLine.astro";
 import Surname from "../components/Surname.svelte";
@@ -8,9 +9,9 @@ import NumberedLines from "../components/NumberedLines.astro";
 import Layout from "../layouts/Layout.astro";
 
 const sections = [
-    { title: "Blog", href: "/blog/", icon: Newspaper, subtitle: "Check it out", description: "I sometimes like to write about what I learn to share with others!" },
-    { title: "Projects", href: "/projects/", icon: FolderTree, subtitle: "Some showcases", description: "These are projects that would be a shame not to share." },
-    { title: "CV", href: "/cv/", icon: FileText, subtitle: "Where do I work?", description: "Experience throughout my education and career." },
+    { title: "Blog", slug: "blog", subtitle: "Check it out", description: "I sometimes like to write about what I learn to share with others!" },
+    { title: "Projects", slug: "projects", subtitle: "Some showcases", description: "These are projects that would be a shame not to share." },
+    { title: "CV", slug: "cv", subtitle: "Where do I work?", description: "Experience throughout my education and career." },
 ];
 ---
 
@@ -31,11 +32,11 @@ const sections = [
             {Array.from({ length: 4 }, () => <Line class="blank" />)}
 
             <nav aria-label="Explore">
-                {sections.map(({ title, href, icon, subtitle, description }) => (
-                    <a href={href} class="editor-row block space-y-2 py-5">
+                {sections.map(({ title, slug, subtitle, description }) => (
+                    <a href={`/${slug}/`} class="editor-row block space-y-2 py-5">
                         <Line class="flex items-center gap-3 text-base-800 dark:text-base-200">
-                            <LucideIcon icon={icon} class="size-5 text-blue" aria-hidden="true" />
-                            {title}
+                            <HeadingHash name={slug + "-heading-hash"} />
+                            {slug === "cv" ? title : <span transition:name={slug + "-heading-text"}>{title}</span>}
                             <LucideIcon icon={ArrowUpRight} aria-hidden="true" class="ml-auto size-4 text-blue" />
                         </Line>
                         <Line class="text-sm text-base-800 dark:text-base-200">{subtitle}</Line>

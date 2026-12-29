@@ -1,71 +1,44 @@
 ---
 import type { CollectionEntry } from "astro:content";
-import { ArrowRight, Braces, Folder, type IconNode, ChartLine, Gamepad2, PanelsTopLeft } from "lucide";
+import { ArrowRight } from "lucide";
 import { Image } from "astro:assets";
+import HeadingHash from "./HeadingHash.astro";
 import Line from "./Line.astro";
 import LucideIcon from "./LucideIcon.astro";
 import { projectPeriod } from "../content/loadProjects";
 
 type Props = { projects: CollectionEntry<"projects">[] };
 const { projects } = Astro.props;
-function isStandaloneFeature(index: number) {
-    return index > 0 && index < projects.length - 1 &&
-        projects[index].data.featured &&
-        !projects[index - 1].data.featured && !projects[index + 1].data.featured;
-}
-
-const years = Map.groupBy(
-    projects.map(({ id, data }, index) => ({
-        id,
-        data,
-        classes: {
-            featured: data.featured,
-            // A sticky lead-in must never pull a title into the previous year.
-            afterFeature: Boolean(projects[index - 1]?.data.featured) &&
-                (projects[index - 1].data.endYear ?? projects[index - 1].data.year) === (data.endYear ?? data.year),
-            beforeFeature: Boolean(projects[index + 1]?.data.featured),
-            shortLeadIn: isStandaloneFeature(index),
-            beforeShortLeadIn: isStandaloneFeature(index + 1),
-        },
-    })),
-    ({ data }) => data.endYear ?? data.year,
-);
-const icons = new Map<string, IconNode>([
-    ["Data & research", ChartLine],
-    ["Developer tools", Braces],
-    ["Games & simulations", Gamepad2],
-    ["Web apps", PanelsTopLeft],
-]);
+const years = Map.groupBy(projects, ({ data }) => data.endYear ?? data.year);
 ---
 
 <div data-timeline class="block mt-10">
     {[...years].map(([year, entries]) => (
         <section class="year" aria-label={String(year)}>
-            <h2 class="year-label bg-neutral font-mono">{year}</h2>
+            <h2 class="year-label bg-neutral font-mono">
+                <span class="inline-block" transition:name={`project-year-${year}`} transition:animate="fade">{year}</span>
+            </h2>
             <ul>
-                {entries.map(({ id, data, classes }, index) => (
-                    <li class:list={["entry", classes]}>
-                        <div class="track">
+                {entries.map(({ id, data }, index) => (
+                    <li class:list={["entry", { featured: data.featured }]}>
+                        <div>
                             <div class="heading bg-neutral">
                                 <Line
                                     as="h3"
                                     number={index === 0 ? null : undefined}
-                                    icon={data.featured ? (icons.get(data.category) ?? Folder) : "square"}
                                     class={data.featured ? "text-xl font-semibold leading-8 sm:text-2xl" : "leading-6"}
                                 >
                                     <a href={`/projects/${id}/`} class="group flex items-baseline justify-between gap-3 font-mono underline-offset-4 hover:underline focus-visible:underline">
-                                        {data.title}
+                                        <span transition:name={`project-${id}-title`}><HeadingHash level={2} /> {data.title}</span>
                                         <LucideIcon icon={ArrowRight} aria-hidden="true" class="size-4 shrink-0" />
                                     </a>
                                 </Line>
-                                {data.featured && (
-                                    <Line as="p" class="mt-3 font-mono text-xs uppercase tracking-wider">
-                                        {data.category}{data.year !== year && ` · ${projectPeriod(data)}`}
-                                    </Line>
-                                )}
                             </div>
                             {data.featured && (
                                 <>
+                                    <Line as="p" class="mt-3 font-mono text-xs uppercase tracking-wider">
+                                        {data.category}{data.year !== year && ` · ${projectPeriod(data)}`}
+                                    </Line>
                                     <Line as="p" class="mt-4 max-w-prose leading-relaxed">{data.timelineSummary ?? data.description}</Line>
                                     {data.thumbnail && (
                                         <Image
@@ -103,7 +76,7 @@ const icons = new Map<string, IconNode>([
 
         .year-label {
             position: sticky;
-            top: 3.5rem;
+            top: var(--site-header-height);
             z-index: 2;
             align-self: start;
             width: var(--number-width);
@@ -128,57 +101,21 @@ const icons = new Map<string, IconNode>([
 
     .featured { --space: clamp(3rem, 9svh, 7rem); }
     .entry:first-child { padding-top: 0.5rem; }
-    .heading { position: relative; }
 
     .entry + .entry {
         border-top: 1px solid var(--editor-rule);
     }
 
-    @media screen and (prefers-reduced-motion: no-preference) {
-        @media (min-height: 32rem) {
-            .entry {
-                --reach: 50svh;
-                display: flow-root;
-            }
+    @media screen and (prefers-reduced-motion: no-preference) and (min-height: 32rem) {
+        .year:last-child .featured:last-child {
+            min-height: calc(100svh - var(--site-header-height));
+        }
 
-            /* Reserve one shared gap between a feature and each neighbor. */
-            .entry.featured { padding-block: calc(var(--reach) + 1.5rem); }
-            .featured.afterFeature { padding-top: 0.5rem; }
-            .year:last-child .entry:last-child { padding-bottom: 24svh; }
-            .entry:is(.featured, .afterFeature) { border-top: 0; }
-
-            /* Extend the sticky containing block into the gap without moving
-               the heading's normal position or adding to the page height. */
-            .track { pointer-events: none; }
-            .track > * { pointer-events: auto; }
-            .track::before, .track::after { display: block; height: var(--reach); }
-            .beforeFeature .track { margin-bottom: calc(-1 * var(--outgoing, var(--reach))); }
-            .beforeFeature .track::after { content: ""; height: var(--outgoing, var(--reach)); }
-            .afterFeature .track { margin-top: calc(-1 * var(--reach)); }
-            .afterFeature .track::before { content: ""; }
-
-            @media (width < 40rem) {
-                /* Shorten only the incoming gap and its matching sticky travel. */
-                .beforeShortLeadIn, .shortLeadIn { --lead-in: 6svh; }
-                .beforeShortLeadIn { --outgoing: var(--lead-in); }
-                .entry.shortLeadIn { padding-top: var(--lead-in); }
-            }
-
-            /* The year break already provides space for the preceding title to release. */
-            .year .entry:first-child { padding-top: 0.5rem; }
-            .year .beforeFeature:last-child { --outgoing: var(--year-gap); }
-
-            .beforeFeature .heading, .afterFeature .heading {
-                position: sticky;
-                z-index: 1;
-                padding-block: 0.75rem;
-                scroll-margin-block: 5rem;
-            }
-
-            .year .entry:first-child .heading { padding-top: 0; }
-            .beforeFeature .heading { top: 3rem; }
-            .entry:first-child.beforeFeature .heading { top: 4rem; }
-            .afterFeature .heading { bottom: 2rem; }
+        .featured .heading {
+            position: sticky;
+            top: var(--site-header-height);
+            z-index: 1;
+            padding-block: 0.75rem;
         }
     }
 </style>
