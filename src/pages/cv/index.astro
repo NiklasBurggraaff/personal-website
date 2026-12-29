@@ -34,13 +34,20 @@ import NumberedLines from "../../components/NumberedLines.astro";
                     <Line as="h2"><HeadingHash level={2} /> Technical Experience</Line>
                     <Line as="h3"><HeadingHash level={3} /> Red Bull Technology</Line>
                     <Line class="summary flex flex-wrap justify-between gap-x-3">
-                        <p>Wind tunnel systems for aerodynamic testing.</p>
+                        <p>Wind tunnel software for Formula 1 aerodynamic testing.</p>
                         <p class="font-bold">Team honours: two F1 world championships</p>
                     </Line>
                     <RolesTable
                         roles={[
                             {
                                 role: "Systems Engineer",
+                                tools: ["C#", "React", "Cosworth Pi Diablo"],
+                                info: [
+                                    "Integrated all new wind tunnel subsystems with the test controller to coordinate test execution.",
+                                    "Refactored the test controller using dependency injection so both tunnels share test execution logic.",
+                                    "Reduced test controller startup time in the existing wind tunnel.",
+                                    "Lead software integration of the new wind tunnel’s particle image velocimetry (PIV) system, working directly with the supplier.",
+                                ],
                                 startDate: "2025",
                                 endDate: "Present",
                             },
@@ -48,8 +55,8 @@ import NumberedLines from "../../components/NumberedLines.astro";
                                 role: "Junior Systems Engineer",
                                 tools: ["C#", ".NET", "React", "WPF"],
                                 info: [
+                                    "Built a reusable WPF template for embedding React via WebView2 and a parameter tuning app.",
                                     "Managed two wind tunnel systems and coordinated with suppliers.",
-                                    "Built a reusable React and WebView2 template for WPF and a parameter-tuning app.",
                                 ],
                                 startDate: "Aug 2024",
                                 endDate: "2025",
@@ -58,8 +65,8 @@ import NumberedLines from "../../components/NumberedLines.astro";
                                 role: "Aero Systems Development Student Placement",
                                 tools: ["Python", "MATLAB"],
                                 info: [
-                                    "Improved the React interface and Flask backend performance for a handheld device.",
-                                    "Automated Simulink model generation from an XML setup file and a shared build process.",
+                                    "Improved a handheld device’s React interface and sped up its Flask backend.",
+                                    "Automated Simulink model generation from XML as part of a shared build process.",
                                     "Received the 2022 Most Committed Student award and supported Race Strategy during F1 sessions.",
                                 ],
                                 startDate: "Jun 2021",
@@ -77,33 +84,25 @@ import NumberedLines from "../../components/NumberedLines.astro";
                             {
                                 role: "Technical Director",
                                 info: [
-                                    "Led more than 100 team members building the UK's first FS-AI vehicle.",
+                                    "Led a team of over 100 students developing the UK’s first FS-AI vehicle.",
                                 ],
                                 startDate: "Aug 2023",
                                 endDate: "Jul 2024",
                             },
                             {
-                                role: "Software Infrastructure Team Lead",
+                                role: "Team Lead",
                                 tools: ["Python", "AWS", "React"],
                                 info: [
-                                    "Designed and led development of a data system with an app, storage and a CLI.",
+                                    "Software Infrastructure: designed a data platform and led development of its app, storage layer and CLI.",
+                                    "Planning and Control: guided technical decisions for a remote team of four to six.",
                                 ],
-                                startDate: "Jun 2021",
-                                endDate: "Jul 2022",
-                            },
-                            {
-                                role: "Planning and Control Team Lead",
-                                info: [
-                                    "Managed a remote team of four to six people and guided technical decisions.",
-                                ],
-                                startDate: "Aug 2020",
-                                endDate: "Jul 2021",
+                                endDate: "2022–2023 · 2020–2021",
                             },
                             {
                                 role: "Software Infrastructure Developer",
                                 tools: ["C++", "Python", "GitLab"],
                                 info: [
-                                    "Added integration tests to CI that ran missions in our simulator.",
+                                    "Automated integration tests by running simulated driving missions in CI.",
                                     "Improved vehicle dynamics in our open-source simulator by adding a vehicle model interface.",
                                 ],
                                 startDate: "Oct 2019",
@@ -119,10 +118,10 @@ import NumberedLines from "../../components/NumberedLines.astro";
                         roles={[
                             {
                                 role: "BSc Computer Science",
-                                tools: ["Haskell", "SQLite"],
+                                tools: ["C", "SQLite", "Haskell"],
                                 info: [
-                                    "Honours Project: Native support for bag operations in SQLite.",
-                                    "Won first prize at Quoridor AI Master for a game-playing AI.",
+                                    "Honours project: extended SQLite’s parser and code generator for INTERSECT ALL and EXCEPT ALL.",
+                                    "Won the Quoridor AI Master competition with a Haskell player using minimax and A* search.",
                                     "Captained the Informatics Football Club and coordinated funding with the school.",
                                 ],
                                 startDate: "Sep 2019",
@@ -135,14 +134,13 @@ import NumberedLines from "../../components/NumberedLines.astro";
                         roles={[
                             {
                                 role: "IB Bilingual Diploma (38/45 points)",
-                                tools: ["Python", "Swift"],
+                                tools: ["Python", "SciPy", "scikit-learn"],
                                 startDate: "Apr 2018",
                                 endDate: "May 2019",
                             },
                         ]}
                     />
-                    <Line as="p">Extended essay: used Fourier transforms to recognise phonemes with 91.4% median accuracy.</Line>
-                    <Line as="p">MYP personal project: developed and published UFO-Nick, an iOS game.</Line>
+                    <Line as="p">Built a phoneme classifier using fast Fourier transforms, achieving 91.5% median accuracy.</Line>
                 </div>
             </article>
         </NumberedLines>
@@ -154,11 +152,23 @@ import NumberedLines from "../../components/NumberedLines.astro";
 </Layout>
 
 <script>
+    async function printCV() {
+        await document.fonts.ready;
+        window.print();
+    }
+
     document.addEventListener("click", (event) => {
         if (event.target instanceof Element && event.target.closest("#download-cv")) {
-            window.print();
+            void printCV();
         }
     });
+
+    const url = new URL(location.href);
+    if (url.searchParams.has("print")) {
+        url.searchParams.delete("print");
+        history.replaceState(history.state, "", url);
+        window.addEventListener("load", printCV, { once: true });
+    }
 </script>
 
 <style is:global>
@@ -189,11 +199,10 @@ import NumberedLines from "../../components/NumberedLines.astro";
         .dark #one-page-cv :is(h1, h2, h3, h4) { color: #fff7ed; }
     }
 
-    @page cv-a4 { size: A4 portrait; margin: 10mm; }
+    @page { size: A4 portrait; margin: 10mm; }
 
     @media print {
         body:has(#one-page-cv) {
-            page: cv-a4;
             display: block;
             min-height: 0;
             background: white;
@@ -203,33 +212,47 @@ import NumberedLines from "../../components/NumberedLines.astro";
         body:has(#one-page-cv) > :not(main) { display: none !important; }
         main:has(#one-page-cv) { display: block; }
 
+        /* iOS prints CSS pixels at a larger physical size. Scale all print
+           dimensions together, including the spacing utilities in RolesTable. */
+        html:has(#one-page-cv) { font-size: 12pt; }
+        @supports (-webkit-touch-callout: none) {
+            html:has(#one-page-cv) {
+                font-size: 9pt;
+                -webkit-text-size-adjust: 100%;
+            }
+        }
+        @media (max-width: 640px) {
+            html:has(#one-page-cv) { font-size: 9pt; }
+        }
+
         .buffer.cv-buffer {
-            --gutter: 26pt;
-            --rail-offset: 8pt;
-            --label-gap: 5pt;
+            --gutter: 2.1667rem;
+            --rail-offset: 0.6667rem;
+            --label-gap: 0.4167rem;
             padding-left: var(--gutter);
         }
 
         .cv-buffer .editor-line { position: relative; }
         .cv-buffer .editor-line .gutter { display: flex; position: absolute; }
-        .cv-buffer .editor-line .automatic { font: 8pt/12pt monospace; color: #666; }
+        .cv-buffer .editor-line .automatic { font: 0.6667rem/1rem monospace; color: #666; }
 
-        #one-page-cv { font-size: 10.5pt; line-height: 1.28; }
+        #one-page-cv { font-size: 0.8333rem; line-height: 1.2; }
         #one-page-cv .heading-hash { display: inline; }
         #one-page-cv :is(h1, h2, h3, h4) { break-after: avoid; line-height: 1.2; }
-        #one-page-cv h1 { font-size: 20pt; }
-        #one-page-cv h2 { font-size: 13pt; margin-block: 10pt 3pt; }
-        #one-page-cv h3 { font-size: 11pt; margin-block: 6pt 3pt; }
+        #one-page-cv h1 { font-size: 1.6667rem; }
+        #one-page-cv h2 { font-size: 1.0833rem; margin-block: 0.8333rem 0.25rem; }
+        #one-page-cv h3 { font-size: 0.9167rem; margin-block: 0.5rem 0.25rem; }
         #one-page-cv :is(address, span) { line-height: inherit; }
-        #one-page-cv address { font-size: 9pt; }
+        #one-page-cv .editor-line > span.font-mono,
+        #one-page-cv address { font-size: 0.75rem; }
         #one-page-cv a { color: #24578c; }
-        #one-page-cv .summary { margin-bottom: 4pt; }
-        #one-page-cv p.editor-line { margin-top: 3pt; }
+        #one-page-cv .summary { margin-bottom: 0.3333rem; }
+        #one-page-cv p.editor-line { margin-top: 0.25rem; }
         .cv-buffer::before {
             content: "";
             position: absolute;
-            inset: 0 auto 0 18pt;
-            border-left: 0.5pt solid #aaa;
+            inset: 0 auto 0 1.5rem;
+            border-left: 0.0417rem solid #aaa;
         }
     }
 </style>
