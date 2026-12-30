@@ -48,6 +48,8 @@ import NumberedLines from "../../components/NumberedLines.astro";
                                     "Refactored the test controller using dependency injection so both tunnels share test execution logic.",
                                     "Reduced test controller startup time in the existing wind tunnel.",
                                     "Lead software integration of the new wind tunnel’s particle image velocimetry (PIV) system, working directly with the supplier.",
+                                    "Develop a shared C# library to handle TCP and UDP communication with the PIV system.",
+                                    "Build a React app with a C# backend to calibrate the top and side PIV systems and acquire data from both simultaneously.",
                                 ],
                                 startDate: "2025",
                                 endDate: "Present",
@@ -135,12 +137,13 @@ import NumberedLines from "../../components/NumberedLines.astro";
                         roles={[
                             {
                                 role: "IB Bilingual Diploma (38/45 points)",
-                                tools: ["Python", "SciPy", "scikit-learn"],
+                                tools: ["Python", "SciPy", "scikit-learn", "Swift"],
                                 startDate: "Apr 2018",
                                 endDate: "May 2019",
                             },
                         ]}
                     />
+                    <Line as="p">Developed and published UFO-Nick, an iOS game, as my MYP personal project.</Line>
                     <Line as="p">Built a phoneme classifier using fast Fourier transforms, achieving 91.5% median accuracy.</Line>
                 </div>
             </article>
@@ -175,6 +178,7 @@ import NumberedLines from "../../components/NumberedLines.astro";
         }
         #one-page-cv h3 { font-size: 1.125rem; margin-block: 2rem 1rem; }
         #one-page-cv .summary { margin-bottom: 1.5rem; }
+        #one-page-cv li + li { margin-top: 0.125rem; }
         #one-page-cv p.editor-line { margin-top: 1rem; }
         #one-page-cv :is(h1, h2, h3, h4) { color: #24272b; }
         .dark #one-page-cv :is(h1, h2, h3, h4) { color: #fff7ed; }
@@ -217,17 +221,18 @@ import NumberedLines from "../../components/NumberedLines.astro";
         .cv-buffer .editor-line .gutter { display: flex; position: absolute; }
         .cv-buffer .editor-line .automatic { font: 0.6667rem/1rem monospace; color: #666; }
 
-        #one-page-cv { font-size: 0.8333rem; line-height: 1.2; }
+        #one-page-cv { font-size: 0.8333rem; line-height: 1.35; }
         #one-page-cv .heading-hash { display: inline; }
         #one-page-cv :is(h1, h2, h3, h4) { break-after: avoid; line-height: 1.2; }
         #one-page-cv h1 { font-size: 1.6667rem; }
         #one-page-cv h2 { font-size: 1.0833rem; margin-block: 0.8333rem 0.25rem; }
-        #one-page-cv h3 { font-size: 0.9167rem; margin-block: 0.5rem 0.25rem; }
+        #one-page-cv h3 { font-size: 0.9167rem; margin-block: 0.75rem 0.375rem; }
         #one-page-cv :is(address, span) { line-height: inherit; }
         #one-page-cv .editor-line > span.font-mono,
         #one-page-cv address { font-size: 0.75rem; }
         #one-page-cv a { color: #24578c; }
-        #one-page-cv .summary { margin-bottom: 0.3333rem; }
+        #one-page-cv .summary { margin-bottom: 0.5rem; }
+        #one-page-cv li + li { margin-top: 0.125rem; }
         #one-page-cv p.editor-line { margin-top: 0.25rem; }
         .cv-buffer::before {
             content: "";
