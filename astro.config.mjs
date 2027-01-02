@@ -5,11 +5,12 @@ import tailwindcss from "@tailwindcss/vite";
 import svelte from "@astrojs/svelte";
 
 import icon from "astro-icon";
+import cvPDF from "./scripts/cv-pdf.mjs";
 
 // https://astro.build/config
 export default defineConfig({
     site: "https://niklas-burggraaff.vercel.app/",
-    integrations: [mdx(), sitemap(), svelte(), icon()],
+    integrations: [mdx(), sitemap(), svelte(), icon(), cvPDF],
     compressHTML: true,
     vite: { plugins: [tailwindcss()] },
     fonts: [

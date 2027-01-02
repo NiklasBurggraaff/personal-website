@@ -10,13 +10,14 @@ import NumberedLines from "../../components/NumberedLines.astro";
 
 <Layout title="CV | Niklas Burggraaff" description="Technical experience and education of Niklas Burggraaff">
     <div class="editor-frame flex justify-end pt-6 print:hidden">
-        <button
+        <a
             id="download-cv"
-            type="button"
+            href="/Niklas-Burggraaff-CV.pdf"
+            data-astro-reload
             class="cursor-pointer bg-darker border border-base-500/40 hover:border-blue px-3 py-2 font-mono text-sm hover:underline focus-visible:outline-2 focus-visible:outline-offset-2"
         >
             Download CV
-        </button>
+        </a>
     </div>
 
     <div class="editor-frame pt-4 pb-16 print:contents">
@@ -41,12 +42,12 @@ import NumberedLines from "../../components/NumberedLines.astro";
                         roles={[
                             {
                                 role: "Systems Engineer",
-                                tools: ["C#", "React", "Cosworth Pi Diablo"],
+                                tools: ["C#", ".NET", "React", "Cosworth Pi Diablo"],
                                 info: [
                                     "Integrated all new wind tunnel subsystems with the test controller to coordinate test execution.",
-                                    "Refactored the test controller using dependency injection so both tunnels share test execution logic.",
-                                    "Reduced test controller startup time in the existing wind tunnel.",
+                                    "Refactored the test controller using dependency injection to share test execution logic between wind tunnels.",
                                     "Lead software integration of the new wind tunnel’s particle image velocimetry (PIV) system, working directly with the supplier.",
+                                    "Build a React app with a C# backend to improve how PIV test definitions are managed.",
                                 ],
                                 startDate: "2025",
                                 endDate: "Present",
@@ -55,15 +56,15 @@ import NumberedLines from "../../components/NumberedLines.astro";
                                 role: "Junior Systems Engineer",
                                 tools: ["C#", ".NET", "React", "WPF"],
                                 info: [
+                                    "Reduced wind tunnel test controller startup time by 43%.",
                                     "Built a reusable WPF template for embedding React via WebView2 and a parameter tuning app.",
-                                    "Managed two wind tunnel systems and coordinated with suppliers.",
                                 ],
                                 startDate: "Aug 2024",
                                 endDate: "2025",
                             },
                             {
                                 role: "Aero Systems Development Student Placement",
-                                tools: ["Python", "MATLAB"],
+                                tools: ["Python", "MATLAB", "Simulink", "React"],
                                 info: [
                                     "Improved a handheld device’s React interface and sped up its Flask backend.",
                                     "Automated Simulink model generation from XML as part of a shared build process.",
@@ -110,6 +111,25 @@ import NumberedLines from "../../components/NumberedLines.astro";
                             },
                         ]}
                     />
+                    <Line as="h3"><HeadingHash level={3} /> The University of Edinburgh</Line>
+                    <RolesTable
+                        roles={[
+                            {
+                                role: "Tutor",
+                                endDate: "2022",
+                                info: [
+                                    "Led Introduction to Computation tutorials on Haskell and mathematical logic for groups of about 10.",
+                                ],
+                            },
+                            {
+                                role: "Demonstrator and Marker",
+                                endDate: "2020",
+                                info: [
+                                    "Supported Java labs for Object-Oriented Programming and marked student work.",
+                                ],
+                            },
+                        ]}
+                    />
                 </div>
                 <div>
                     <Line as="h2"><HeadingHash level={2} /> Education</Line>
@@ -134,13 +154,23 @@ import NumberedLines from "../../components/NumberedLines.astro";
                         roles={[
                             {
                                 role: "IB Bilingual Diploma (38/45 points)",
-                                tools: ["Python", "SciPy", "scikit-learn"],
+                                tools: ["Python", "SciPy", "scikit-learn", "Swift"],
                                 startDate: "Apr 2018",
                                 endDate: "May 2019",
                             },
                         ]}
                     />
+                    <Line as="p">Developed and published UFO-Nick, an iOS game, as my MYP personal project.</Line>
                     <Line as="p">Built a phoneme classifier using fast Fourier transforms, achieving 91.5% median accuracy.</Line>
+                    <Line as="h3"><HeadingHash level={3} /> Additional Courses</Line>
+                    <Line class="flex flex-wrap justify-between gap-x-4">
+                        <span>Oxford Summer Courses — Computer Science</span>
+                        <span class="font-mono text-sm">Aug 2018</span>
+                    </Line>
+                    <Line class="flex flex-wrap justify-between gap-x-4">
+                        <span>Leiden University — Computer Science Pre-University</span>
+                        <span class="font-mono text-sm">Mar 2018</span>
+                    </Line>
                 </div>
             </article>
         </NumberedLines>
@@ -150,26 +180,6 @@ import NumberedLines from "../../components/NumberedLines.astro";
         <StatusLine mode="visual" section="CV" sectionIcon={GraduationCap} />
     </div>
 </Layout>
-
-<script>
-    async function printCV() {
-        await document.fonts.ready;
-        window.print();
-    }
-
-    document.addEventListener("click", (event) => {
-        if (event.target instanceof Element && event.target.closest("#download-cv")) {
-            void printCV();
-        }
-    });
-
-    const url = new URL(location.href);
-    if (url.searchParams.has("print")) {
-        url.searchParams.delete("print");
-        history.replaceState(history.state, "", url);
-        window.addEventListener("load", printCV, { once: true });
-    }
-</script>
 
 <style is:global>
     #one-page-cv {
@@ -194,6 +204,7 @@ import NumberedLines from "../../components/NumberedLines.astro";
         }
         #one-page-cv h3 { font-size: 1.125rem; margin-block: 2rem 1rem; }
         #one-page-cv .summary { margin-bottom: 1.5rem; }
+        #one-page-cv li + li { margin-top: 0.0625rem; }
         #one-page-cv p.editor-line { margin-top: 1rem; }
         #one-page-cv :is(h1, h2, h3, h4) { color: #24272b; }
         .dark #one-page-cv :is(h1, h2, h3, h4) { color: #fff7ed; }
@@ -236,17 +247,18 @@ import NumberedLines from "../../components/NumberedLines.astro";
         .cv-buffer .editor-line .gutter { display: flex; position: absolute; }
         .cv-buffer .editor-line .automatic { font: 0.6667rem/1rem monospace; color: #666; }
 
-        #one-page-cv { font-size: 0.8333rem; line-height: 1.2; }
+        #one-page-cv { font-size: 0.8333rem; line-height: 1.22; }
         #one-page-cv .heading-hash { display: inline; }
         #one-page-cv :is(h1, h2, h3, h4) { break-after: avoid; line-height: 1.2; }
         #one-page-cv h1 { font-size: 1.6667rem; }
-        #one-page-cv h2 { font-size: 1.0833rem; margin-block: 0.8333rem 0.25rem; }
+        #one-page-cv h2 { font-size: 1.0833rem; margin-block: 0.625rem 0.25rem; }
         #one-page-cv h3 { font-size: 0.9167rem; margin-block: 0.5rem 0.25rem; }
         #one-page-cv :is(address, span) { line-height: inherit; }
         #one-page-cv .editor-line > span.font-mono,
         #one-page-cv address { font-size: 0.75rem; }
         #one-page-cv a { color: #24578c; }
-        #one-page-cv .summary { margin-bottom: 0.3333rem; }
+        #one-page-cv .summary { margin-bottom: 0.375rem; }
+        #one-page-cv li + li { margin-top: 0.0625rem; }
         #one-page-cv p.editor-line { margin-top: 0.25rem; }
         .cv-buffer::before {
             content: "";
