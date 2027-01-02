@@ -25,7 +25,8 @@ def check_pdf(pdf, row_count):
 
     def collect_numbers(value, _cm, tm, _font, _size):
         digits = "".join(value.split())
-        if tm[4] < 20 and digits.isdigit():
+        # Standalone years can also extract with a zero x-coordinate.
+        if tm[4] < 20 and digits.isdigit() and int(digits) <= row_count:
             numbers.append(int(digits))
 
     text = "".join(page.extract_text(visitor_text=collect_numbers).split())

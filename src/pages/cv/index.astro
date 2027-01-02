@@ -115,9 +115,16 @@ import NumberedLines from "../../components/NumberedLines.astro";
                     <RolesTable
                         roles={[
                             {
-                                role: "Tutor and Demonstrator",
+                                role: "Tutor",
+                                endDate: "2022",
                                 info: [
                                     "Led Introduction to Computation tutorials on Haskell and mathematical logic for groups of about 10.",
+                                ],
+                            },
+                            {
+                                role: "Demonstrator and Marker",
+                                endDate: "2020",
+                                info: [
                                     "Supported Java labs for Object-Oriented Programming and marked student work.",
                                 ],
                             },
@@ -244,8 +251,8 @@ import NumberedLines from "../../components/NumberedLines.astro";
         #one-page-cv .heading-hash { display: inline; }
         #one-page-cv :is(h1, h2, h3, h4) { break-after: avoid; line-height: 1.2; }
         #one-page-cv h1 { font-size: 1.6667rem; }
-        #one-page-cv h2 { font-size: 1.0833rem; margin-block: 0.8333rem 0.25rem; }
-        #one-page-cv h3 { font-size: 0.9167rem; margin-block: 0.625rem 0.25rem; }
+        #one-page-cv h2 { font-size: 1.0833rem; margin-block: 0.625rem 0.25rem; }
+        #one-page-cv h3 { font-size: 0.9167rem; margin-block: 0.5rem 0.25rem; }
         #one-page-cv :is(address, span) { line-height: inherit; }
         #one-page-cv .editor-line > span.font-mono,
         #one-page-cv address { font-size: 0.75rem; }
