@@ -29,7 +29,8 @@ def check_pdf(pdf, row_count):
             numbers.append(int(digits))
 
     text = "".join(page.extract_text(visitor_text=collect_numbers).split())
-    if "91.5%medianaccuracy." not in text or "DownloadCV" in text:
+    entries = ("91.5%medianaccuracy.", "OxfordSummerCourses", "LeidenUniversity", "Mar2018")
+    if not all(entry in text for entry in entries) or "DownloadCV" in text:
         raise SystemExit("Expected the final CV entry and no download button in print.")
 
     if not row_count or numbers != list(range(1, row_count + 1)):
